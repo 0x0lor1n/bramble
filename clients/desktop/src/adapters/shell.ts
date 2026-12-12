@@ -7,6 +7,7 @@ import { desktopDeviceLabel } from "@core/util/device-label";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { onCliUnlock } from "../cli-unlock";
 import { onSyncEvent, onSyncStatus } from "../sync/bus";
 import {
 	signRoster,
@@ -200,6 +201,8 @@ export const desktopShell: ShellAdapter = {
 			void stop.then((off) => off());
 		};
 	},
+
+	onPasswordUnlock: onCliUnlock,
 
 	// No corner prompt without the extension bridge (phase 4), so nothing is ever parked.
 	flushPendingCornerCapture: async () => false,

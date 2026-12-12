@@ -10,6 +10,7 @@ mod autofill_session;
 mod autostart;
 mod backup;
 mod biometric;
+mod cli_unlock;
 mod crypto;
 mod display;
 mod files;
@@ -138,7 +139,9 @@ pub fn run() {
     // window is built on the main thread, as the tray does.
     #[cfg(not(target_os = "macos"))]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-        if args.iter().any(|arg| arg == autostart::HIDDEN_FLAG) {
+        if cli_unlock::forwarded(app, &args)
+            || args.iter().any(|arg| arg == autostart::HIDDEN_FLAG)
+        {
             return;
         }
         log::info!("opened again: showing the running copy");
@@ -204,6 +207,8 @@ pub fn run() {
                     ])
                     .build(),
             )?;
+
+            cli_unlock::park_from_args(std::env::args_os());
 
             // The handler serves whichever shortcut Settings chose; `spotlight::apply` registers
             // it once the tray, which shows it, exists.
@@ -322,6 +327,8 @@ pub fn run() {
             host_open::open_link,
             #[cfg(target_os = "macos")]
             otpauth::totp_handoff_take,
+            cli_unlock::cli_unlock_take,
+            cli_unlock::cli_unlock_result,
             files::files_pick,
             files::files_seal,
             files::files_seal_bytes,

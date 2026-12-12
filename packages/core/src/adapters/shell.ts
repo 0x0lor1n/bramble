@@ -231,6 +231,12 @@ export interface ShellAdapter {
 	 * unsubscribe.
 	 */
 	onHide?(callback: () => void): () => void;
+	/**
+	 * Subscribe to a master password the host was given outside the window (desktop:
+	 * `--unlock-password-file`). `unlock` is the unlock form's own path; the host reports its outcome.
+	 * Returns an unsubscribe.
+	 */
+	onPasswordUnlock?(unlock: (password: string) => Promise<void>): () => void;
 	/** True when already running inside a popped-out window; used to hide the pop-out affordance there. */
 	isDetached(): boolean;
 	// Static per-target capability flags live in flags.ts `CAPABILITIES` (resolved via `useCan`).
