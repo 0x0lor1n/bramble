@@ -1,5 +1,5 @@
 import { RouterProvider } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePlatform } from "../context/PlatformContext";
 import { usePendingHandoffs } from "../hooks/usePendingHandoffs";
 import { PrefsProvider } from "../hooks/usePrefs";
@@ -77,7 +77,8 @@ function InnerApp({
 	pendingTotp?: TotpHandoff;
 	onPendingTotpTaken?: (handoff: TotpHandoff) => void;
 }) {
-	const { isLocked, ready, entries, unlockedWithRecoveryCode, lockedAway } = useVault();
+	const { isLocked, ready, hasVault, entries, unlockedWithRecoveryCode, lockedAway, unlock } =
+		useVault();
 	const { ready: registryReady, vaults, activeId } = useVaultRegistry();
 	const { shell } = usePlatform();
 	useShowVaultPalette();
@@ -123,6 +124,17 @@ function InnerApp({
 			void router.navigate({ href });
 		});
 	}, [router, shell]);
+
+	const unlockRef = useRef(unlock);
+	unlockRef.current = unlock;
+	const isLockedRef = useRef(isLocked);
+	isLockedRef.current = isLocked;
+	useEffect(() => {
+		if (!ready || !hasVault) return;
+		return shell.onPasswordUnlock?.(async (password) => {
+			if (isLockedRef.current) await unlockRef.current(password);
+		});
+	}, [ready, hasVault, shell]);
 
 	// The window reopens on this route with its state intact, but not with a password showing.
 	useEffect(() => shell.onHide?.(concealSecrets), [shell]);
