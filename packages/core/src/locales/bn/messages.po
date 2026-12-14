@@ -2970,8 +2970,13 @@ msgid "Filter by type"
 msgstr "ধরন অনুযায়ী ফিল্টার করুন"
 
 #: packages/core/src/app/entry-modes/ssh-key.tsx
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Fingerprint"
 msgstr "ফিঙ্গারপ্রিন্ট"
+
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Fingerprint not recognised. Try again."
+msgstr "{'bn': 'ফিঙ্গারপ্রিন্ট চেনা যায়নি। আবার চেষ্টা করুন।', 'de': 'Fingerabdruck nicht erkannt. Erneut versuchen.', 'es': 'Huella dactilar no reconocida. Inténtelo de nuevo.', 'fr': 'Empreinte digitale non reconnue. Réessayez.', 'it': 'Impronta digitale non riconosciuta. Riprovi.', 'ko': '지문을 인식하지 못했습니다. 다시 시도하세요.', 'pt-BR': 'Impressão digital não reconhecida. Tente novamente.'}"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Fire"
@@ -4428,8 +4433,8 @@ msgid "Open"
 msgstr "খুলুন"
 
 #: packages/core/src/app/components/EntryRow.tsx
-msgid "Open {name}"
-msgstr "{name} খুলুন"
+#~ msgid "Open {name}"
+#~ msgstr "{name} খুলুন"
 
 #: packages/core/src/app/components/SshAgentRequests.tsx
 msgid "Open {vaultName}"
@@ -4908,6 +4913,11 @@ msgstr "পাবলিক কি"
 msgid "Public key"
 msgstr "পাবলিক কি"
 
+#: packages/core/src/app/screens/Settings/components/SupportSection.tsx
+#: packages/core/src/app/screens/Settings/components/SyncConnectSection.tsx
+msgid "QR code"
+msgstr "QR কোড"
+
 #: packages/core/src/app/screens/Settings/components/QuickAccessShortcutRow.tsx
 msgid "Quick Access shortcut"
 msgstr "কুইক অ্যাক্সেস শর্টকাট"
@@ -5154,6 +5164,10 @@ msgstr "রিসেট করুন"
 #: packages/core/src/app/screens/Settings/components/RecoveryCodeSection.tsx
 msgid "Resetting invalidates your old code."
 msgstr "রিসেট করলে আপনার পুরোনো কোড আর কাজ করবে না।"
+
+#: packages/core/src/app/layouts/ListSplitter.tsx
+msgid "Resize list"
+msgstr "তালিকার আকার পরিবর্তন"
 
 #: packages/core/src/app/components/MoveEntriesDialog.tsx
 msgid "Resolve sync conflicts first, or keep a copy here."
@@ -6387,6 +6401,10 @@ msgstr "ডেস্কটপের ভল্টে আগে থেকেই �
 msgid "The desktop's vault has its own email alias provider, so this vault's wasn't brought over."
 msgstr "ডেস্কটপের ভল্টের নিজস্ব বিকল্প ইমেইল প্রোভাইডার আছে, তাই এই ভল্টেরটি আনা হয়নি।"
 
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
+msgstr "ভল্ট লক থাকা অবস্থায় কী মেমরিতে থাকে। রিস্টার্টের পরে আপনার মাস্টার পাসওয়ার্ড ব্যবহার করুন।"
+
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx
 msgid "The mailbox doesn't recognize this account number"
@@ -6991,6 +7009,10 @@ msgstr "অনেকবার ভুল চেষ্টা হয়েছে।
 msgid "Too many tries. Try again {0}."
 msgstr "অনেকবার চেষ্টা করা হয়েছে। {0} আবার চেষ্টা করুন।"
 
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Too many tries. Use your master password."
+msgstr "{'bn': 'অনেকবার চেষ্টা করা হয়েছে। আপনার মাস্টার পাসওয়ার্ড ব্যবহার করুন।', 'de': 'Zu viele Versuche. Verwenden Sie Ihr Master-Passwort.', 'es': 'Demasiados intentos. Use su contraseña maestra.', 'fr': 'Trop de tentatives. Utilisez votre mot de passe principal.', 'it': 'Troppi tentativi. Usi la password principale.', 'ko': '시도 횟수가 너무 많습니다. 마스터 비밀번호를 사용하세요.', 'pt-BR': 'Tentativas demais. Use sua senha mestra.'}"
+
 #: packages/core/src/app/screens/Settings/components/SyncConnectSection.tsx
 msgid "Too many wrong tries. Scan the QR code, or generate a new code."
 msgstr "অনেকবার ভুল চেষ্টা হয়েছে। QR কোডটি স্ক্যান করুন, অথবা একটি নতুন কোড তৈরি করুন।"
@@ -7027,6 +7049,10 @@ msgstr "Touch ID বা Apple Watch"
 #: packages/core/src/app/screens/VaultSetup/components/JoinCard.tsx
 #~ msgid "Touch ID or Windows Hello"
 #~ msgstr "Touch ID or Windows Hello"
+
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Touch the fingerprint reader"
+msgstr "{'bn': 'ফিঙ্গারপ্রিন্ট রিডার স্পর্শ করুন', 'de': 'Berühren Sie den Fingerabdrucksensor', 'es': 'Toque el lector de huellas dactilares', 'fr': "Touchez le lecteur d'empreintes digitales", 'it': 'Tocchi il lettore di impronte digitali', 'ko': '지문 인식기를 터치하세요', 'pt-BR': 'Toque no leitor de impressão digital'}"
 
 #: packages/core/src/app/components/KeyStatusLine.tsx
 #: packages/core/src/app/screens/Settings/components/SecurityKeyAddForm.tsx
@@ -7222,6 +7248,10 @@ msgstr "জরুরি কোড দিয়ে আনলক করুন"
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Unlock with Face ID"
 msgstr "Face ID দিয়ে আনলক করুন"
+
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Unlock with fingerprint"
+msgstr "ফিঙ্গারপ্রিন্ট দিয়ে আনলক করুন"
 
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Unlock with master password"

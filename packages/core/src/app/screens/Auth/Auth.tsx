@@ -39,6 +39,7 @@ import { useWebauthnUnlock } from "../../hooks/useWebauthnUnlock";
 import { showTint } from "../../tint";
 import {
 	biometricFailure,
+	fingerprintOutcome,
 	platformKeyAutoOffered,
 	shouldAutoPromptBiometric,
 } from "./auto-biometric";
@@ -52,6 +53,8 @@ interface FormValues {
 // prompt gets a few tries before giving up (silently - the button is still there).
 const AUTO_PROMPT_ATTEMPTS = 4;
 const AUTO_PROMPT_RETRY_MS = 400;
+// fprintd refuses a second claim while the lock screen or sudo holds the reader.
+const FINGER_BUSY_RETRY_MS = 1000;
 
 /** Vault unlock screen: master password, security key, and recovery-code paths. */
 
@@ -73,6 +76,7 @@ export function Auth() {
 		biometricAvailable,
 		biometryType,
 		biometryEnrolled,
+		biometricSessionOnly,
 		unlockWithBiometric,
 		rearmBiometric,
 		refreshBiometric,
@@ -115,6 +119,10 @@ export function Auth() {
 		document.addEventListener("visibilitychange", onVisible);
 		return () => document.removeEventListener("visibilitychange", onVisible);
 	}, [refreshBiometric]);
+	// A session-only gate holds a key only after an idle lock, so each lock asks again.
+	useEffect(() => {
+		if (biometricSessionOnly) void refreshBiometric();
+	}, [biometricSessionOnly, refreshBiometric]);
 
 	const [busy, setBusy] = useState(false);
 	const [showRecovery, setShowRecovery] = useState(false);
@@ -140,9 +148,10 @@ export function Auth() {
 	// Touch ID can only ever use the passcode, whatever the preference says.
 	const allowPasscode = effectiveAllowPasscode(biometryEnrolled, prefs.biometricPasscodeFallback);
 
+	const sessionGate = biometricSessionOnly && prefs.biometricSessionGate;
 	const rearm = useCallback(() => {
-		void rearmBiometric(allowPasscode).catch(() => {});
-	}, [rearmBiometric, allowPasscode]);
+		void rearmBiometric(allowPasscode, sessionGate).catch(() => {});
+	}, [rearmBiometric, allowPasscode, sessionGate]);
 
 	const onSubmit = async ({ masterPassword }: FormValues) => {
 		if (keyMode) return unlockWithPin(masterPassword);
@@ -359,7 +368,8 @@ export function Auth() {
 	);
 	useEffect(() => {
 		const fire = shouldAutoPromptBiometric({
-			enabled: prefs.biometricAutoPrompt,
+			// A session-only gate listens on its own, below.
+			enabled: prefs.biometricAutoPrompt && !biometricSessionOnly,
 			offered: showBiometric,
 			lockedByUser,
 			requested: requestId !== null,
@@ -390,6 +400,7 @@ export function Auth() {
 		return () => cancelAnimationFrame(frame);
 	}, [
 		prefs.biometricAutoPrompt,
+		biometricSessionOnly,
 		showBiometric,
 		lockedByUser,
 		requestId,
@@ -397,6 +408,57 @@ export function Auth() {
 		appActive,
 		handleBiometric,
 	]);
+	// A session-only gate (fprintd) shows no system prompt, so the screen listens for a finger
+	// beside the password field for as long as the window has focus, as a login screen does.
+	const [listening, setListening] = useState(false);
+	const [fingerNote, setFingerNote] = useState<"noMatch" | "lockout" | null>(null);
+	const [scanRound, setScanRound] = useState(0);
+	const listenRef = useRef({ unlockWithBiometric, rearm });
+	listenRef.current = { unlockWithBiometric, rearm };
+	// One scan at a time: a second Claim while one runs is refused by fprintd.
+	const scanningRef = useRef(false);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scanRound restarts a scan that wound down
+	useEffect(() => {
+		if (!biometricSessionOnly || !showBiometric || !visible || !appActive) return;
+		if (scanningRef.current) return;
+		let live = true;
+		scanningRef.current = true;
+		setListening(true);
+		void (async () => {
+			try {
+				while (live && mountedRef.current) {
+					const { unlockWithBiometric: scan, rearm: armAgain } = listenRef.current;
+					try {
+						await scan(false);
+						armAgain();
+						return;
+					} catch (e) {
+						const next = fingerprintOutcome(e);
+						if (next === "again") {
+							setFingerNote("noMatch");
+							continue;
+						}
+						if (next === "busy") {
+							await new Promise((r) => setTimeout(r, FINGER_BUSY_RETRY_MS));
+							continue;
+						}
+						if (next === "lockout") setFingerNote("lockout");
+						return;
+					}
+				}
+			} finally {
+				scanningRef.current = false;
+				if (mountedRef.current) {
+					setListening(false);
+					// Focus left and came back while this scan wound down: listen again.
+					if (!live) setScanRound((n) => n + 1);
+				}
+			}
+		})();
+		return () => {
+			live = false;
+		};
+	}, [biometricSessionOnly, showBiometric, visible, appActive, scanRound]);
 	// The same opt-in, under the same rules, for the browser's Touch ID / Windows Hello passkey (#180).
 	const keyAutoOffered = platformKeyAutoOffered({
 		keyAvailable: webauthnKeyAvailable,
@@ -443,6 +505,7 @@ export function Auth() {
 			appleWatch: t`Unlock with Apple Watch`,
 			touchIdOrWatch: t`Unlock with Touch ID or Apple Watch`,
 			windowsHello: t`Unlock with Windows Hello`,
+			fingerprint: t`Unlock with fingerprint`,
 			passcode: t`Unlock with passcode`,
 			biometric: t`Unlock with biometrics`,
 		} satisfies Record<BiometryType, string>
@@ -455,7 +518,10 @@ export function Auth() {
 		: webauthnKeyAvailable || showBiometric
 			? t`Unlock with master password`
 			: t`Unlock Vault`;
-	const alternatives = !firstRun && (showBiometric || webauthnKeyAvailable);
+	// fprintd has no button: a status line while it listens, or after it gave up.
+	const fingerLine = showBiometric && biometricSessionOnly && (listening || fingerNote !== null);
+	const biometricButton = showBiometric && !biometricSessionOnly;
+	const alternatives = !firstRun && (biometricButton || fingerLine || webauthnKeyAvailable);
 
 	return (
 		<div className="relative h-screen flex flex-col bg-background">
@@ -477,9 +543,24 @@ export function Auth() {
 					<div className="w-full max-w-[18.75rem] mx-auto short:grid short:max-w-[38rem] short:grid-cols-2 short:items-center short:gap-10">
 						<div className="mb-6 text-center short:mb-0">
 							<div className="flex justify-center mb-3">
-								<BrambleGlyph
-									className={`${firstRun ? "size-[88px]" : "size-[60px]"} text-foreground`}
-								/>
+								{showDifferentVault ? (
+									// Same action as the name below; a mouse shortcut, so kept out of the tab order.
+									<button
+										type="button"
+										onClick={() => clearSelection()}
+										disabled={busy}
+										tabIndex={-1}
+										aria-hidden="true"
+										title={t`Choose a different vault`}
+										className="rounded-full"
+									>
+										<BrambleGlyph className="size-[60px] text-foreground" />
+									</button>
+								) : (
+									<BrambleGlyph
+										className={`${firstRun ? "size-[88px]" : "size-[60px]"} text-foreground`}
+									/>
+								)}
 							</div>
 							{showDifferentVault ? (
 								<h1 className="font-heading text-[1.7rem] leading-tight">
@@ -489,7 +570,7 @@ export function Auth() {
 										disabled={busy}
 										aria-label={t`${titleText}, choose a different vault`}
 										title={t`Choose a different vault`}
-										className="inline-flex max-w-full items-center gap-1 rounded-lg px-1.5 hover:bg-muted"
+										className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted/60 py-0.5 pl-3.5 pr-2.5 transition-colors hover:bg-muted"
 									>
 										<span data-testid="active-vault-label" className="truncate">
 											{titleText}
@@ -617,7 +698,27 @@ export function Auth() {
 											<Trans>or</Trans>
 										</div>
 									)}
-									{showBiometric && (
+									{fingerLine && (
+										<div
+											role="status"
+											className="flex flex-col items-center gap-1 py-2 text-sm text-muted-foreground"
+										>
+											{listening && (
+												<span className="flex items-center gap-2">
+													<BiometryIcon type={biometryType} className="w-4 h-4" />
+													{t`Touch the fingerprint reader`}
+												</span>
+											)}
+											{fingerNote && (
+												<span className="text-xs">
+													{fingerNote === "noMatch"
+														? t`Fingerprint not recognised. Try again.`
+														: t`Too many tries. Use your master password.`}
+												</span>
+											)}
+										</div>
+									)}
+									{biometricButton && (
 										<Button
 											variant={showPasswordForm ? "secondary" : "primary"}
 											size="none"

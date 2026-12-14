@@ -2982,8 +2982,13 @@ msgid "Filter by type"
 msgstr "Filter by type"
 
 #: packages/core/src/app/entry-modes/ssh-key.tsx
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Fingerprint"
 msgstr "Fingerprint"
+
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Fingerprint not recognised. Try again."
+msgstr "Fingerprint not recognised. Try again."
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Fire"
@@ -4444,8 +4449,8 @@ msgid "Open"
 msgstr "Open"
 
 #: packages/core/src/app/components/EntryRow.tsx
-msgid "Open {name}"
-msgstr "Open {name}"
+#~ msgid "Open {name}"
+#~ msgstr "Open {name}"
 
 #: packages/core/src/app/components/SshAgentRequests.tsx
 msgid "Open {vaultName}"
@@ -4924,6 +4929,11 @@ msgstr "public key"
 msgid "Public key"
 msgstr "Public key"
 
+#: packages/core/src/app/screens/Settings/components/SupportSection.tsx
+#: packages/core/src/app/screens/Settings/components/SyncConnectSection.tsx
+msgid "QR code"
+msgstr "QR code"
+
 #: packages/core/src/app/screens/Settings/components/QuickAccessShortcutRow.tsx
 msgid "Quick Access shortcut"
 msgstr "Quick Access shortcut"
@@ -5170,6 +5180,10 @@ msgstr "Reset"
 #: packages/core/src/app/screens/Settings/components/RecoveryCodeSection.tsx
 msgid "Resetting invalidates your old code."
 msgstr "Resetting invalidates your old code."
+
+#: packages/core/src/app/layouts/ListSplitter.tsx
+msgid "Resize list"
+msgstr "Resize list"
 
 #: packages/core/src/app/components/MoveEntriesDialog.tsx
 msgid "Resolve sync conflicts first, or keep a copy here."
@@ -6415,6 +6429,10 @@ msgstr "The desktop's vault already has a backup target, so this vault's weren't
 msgid "The desktop's vault has its own email alias provider, so this vault's wasn't brought over."
 msgstr "The desktop's vault has its own email alias provider, so this vault's wasn't brought over."
 
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
+msgstr "The key stays in memory while the vault is locked. After a restart, use your master password."
+
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx
 msgid "The mailbox doesn't recognize this account number"
@@ -7019,6 +7037,10 @@ msgstr "Too many failed attempts. Unlock your device with its passcode first, or
 msgid "Too many tries. Try again {0}."
 msgstr "Too many tries. Try again {0}."
 
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Too many tries. Use your master password."
+msgstr "Too many tries. Use your master password."
+
 #: packages/core/src/app/screens/Settings/components/SyncConnectSection.tsx
 msgid "Too many wrong tries. Scan the QR code, or generate a new code."
 msgstr "Too many wrong tries. Scan the QR code, or generate a new code."
@@ -7063,6 +7085,10 @@ msgstr "Touch ID or Apple Watch"
 #: packages/core/src/hooks/useVault.tsx
 #~ msgid "Touch ID was cancelled."
 #~ msgstr "Touch ID was cancelled."
+
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Touch the fingerprint reader"
+msgstr "Touch the fingerprint reader"
 
 #: packages/core/src/app/components/KeyStatusLine.tsx
 #: packages/core/src/app/screens/Settings/components/SecurityKeyAddForm.tsx
@@ -7258,6 +7284,10 @@ msgstr "Unlock with emergency code"
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Unlock with Face ID"
 msgstr "Unlock with Face ID"
+
+#: packages/core/src/app/screens/Auth/Auth.tsx
+msgid "Unlock with fingerprint"
+msgstr "Unlock with fingerprint"
 
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Unlock with master password"
