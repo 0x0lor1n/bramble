@@ -156,6 +156,8 @@ struct Cached {
 struct Cache {
     armed: Option<Armed>,
     cached: Option<Cached>,
+    /// A sleep delay lock is held, so `PrepareForSleep` wipes the key before suspend.
+    sleep_lock: bool,
 }
 
 fn nothing_cached() -> BioError {
@@ -190,7 +192,7 @@ impl Cache {
         self.cached = self
             .armed
             .as_ref()
-            .filter(|a| a.digest == digest(session_key))
+            .filter(|a| self.sleep_lock && a.digest == digest(session_key))
             .and_then(|a| {
                 Some(Cached {
                     vault_id: a.vault_id.clone(),
@@ -203,6 +205,13 @@ impl Cache {
 
     fn forget(&mut self) {
         self.cached = None;
+    }
+
+    fn sleep_guarded(&mut self, held: bool) {
+        self.sleep_lock = held;
+        if !held {
+            self.cached = None;
+        }
     }
 
     fn expire(&mut self, now_ms: u64) {
@@ -502,18 +511,21 @@ fn sleep_watch(bus: &Connection) -> zbus::Result<()> {
     let signals = zbus::blocking::MessageIterator::for_match_rule(rule, bus, Some(8))?;
     let mut held = inhibit_sleep(bus);
     if held.is_none() {
-        log::warn!("biometric: logind refused a sleep delay lock");
+        log::warn!("biometric: logind refused a sleep delay lock, no key is kept at an idle lock");
     }
+    cache().sleep_guarded(held.is_some());
     for msg in signals {
         let Ok(going) = msg?.body().deserialize::<bool>() else {
             continue;
         };
         on_prepare_for_sleep(going, &mut held, || inhibit_sleep(bus), forget);
+        cache().sleep_guarded(held.is_some());
     }
     Ok(())
 }
 
-/// Holds the sleep delay lock for the app's lifetime, on machines with a reader only.
+/// Holds the sleep delay lock for the app's lifetime, on machines with a reader at start only;
+/// without it no key is kept.
 pub fn watch_sleep() {
     std::thread::spawn(|| {
         if reader() == Reader::Missing {
@@ -525,6 +537,7 @@ pub fn watch_sleep() {
         if let Err(e) = sleep_watch(bus) {
             log::warn!("biometric: sleep watch stopped: {e}");
         }
+        cache().sleep_guarded(false);
     });
 }
 
@@ -580,6 +593,7 @@ mod tests {
 
     fn armed_and_idle() -> Cache {
         let mut c = Cache::default();
+        c.sleep_guarded(true);
         c.arm(V, KEY);
         c.keep(KEY, 1_000);
         c
@@ -592,6 +606,19 @@ mod tests {
         assert_eq!(c.settle(V, true, 2_000).unwrap().as_str(), KEY);
         assert!(!c.holds(V, 2_000));
         assert_eq!(c.settle(V, true, 2_000).unwrap_err().code, "invalidated");
+    }
+
+    #[test]
+    fn nothing_is_kept_without_the_sleep_delay_lock() {
+        let mut c = Cache::default();
+        c.arm(V, KEY);
+        c.keep(KEY, 1_000);
+        assert!(!c.holds(V, 1_000));
+        let mut c = armed_and_idle();
+        c.sleep_guarded(false);
+        assert!(!c.holds(V, 1_000));
+        c.keep(KEY, 1_000);
+        assert!(!c.holds(V, 1_000));
     }
 
     #[test]

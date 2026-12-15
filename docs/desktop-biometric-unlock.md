@@ -204,6 +204,7 @@ vault's key is not in the app at all.
 - **Every other lock wipes it:** the Lock button, the screen locking, another user taking the
   screen, sleep, a failed-scan limit and a time cap. For sleep, a logind delay inhibitor holds
   suspend until `PrepareForSleep` has wiped the cache, so it never reaches a hibernation image.
+  Without that inhibitor (no reader at start, or logind refuses it) no key is kept.
 - **Unlock** claims the default device and verifies any enrolled finger. Only `verify-match` from
   the current owner of `net.reactivated.Fprint`, on the device the app claimed and while its own
   verify runs, counts, since the system bus lets any process send the app a signal. A scan runs
