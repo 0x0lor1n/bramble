@@ -244,12 +244,31 @@ impl Cache {
     }
 }
 
-fn cache() -> MutexGuard<'static, Cache> {
+fn guard(cache: &Mutex<Cache>) -> MutexGuard<'_, Cache> {
+    cache.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn cache_cell() -> &'static Mutex<Cache> {
     static CACHE: OnceLock<Mutex<Cache>> = OnceLock::new();
-    CACHE
-        .get_or_init(Mutex::default)
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
+    CACHE.get_or_init(Mutex::default)
+}
+
+fn cache() -> MutexGuard<'static, Cache> {
+    guard(cache_cell())
+}
+
+/// Settles a scan and hands a matched key to `install` under the cache lock, so a lock's
+/// `forget` waits for the install and its lock then closes the vault again.
+fn release(
+    cache: &Mutex<Cache>,
+    vault_id: &str,
+    matched: bool,
+    now_ms: u64,
+    install: impl FnOnce(Zeroizing<String>) -> BioResult<()>,
+) -> BioResult<()> {
+    let mut cache = guard(cache);
+    let key = cache.settle(vault_id, matched, now_ms)?;
+    install(key)
 }
 
 pub fn keep_for_idle() {
@@ -409,8 +428,13 @@ pub fn unlock(vault_id: &str, focused: impl Fn() -> bool) -> BioResult<()> {
     }
     // A password unlock or the time cap drops the key, which ends the wait too.
     let matched = verify(&|| focused() && has(vault_id))?;
-    let key = cache().settle(vault_id, matched, crate::autolock::now_ms())?;
-    install_vek(key)
+    release(
+        cache_cell(),
+        vault_id,
+        matched,
+        crate::autolock::now_ms(),
+        install_vek,
+    )
 }
 
 pub fn delete(vault_id: &str) -> BioResult<()> {
@@ -617,6 +641,35 @@ mod tests {
         let mut c = armed_and_idle();
         c.arm(V, KEY);
         assert!(!c.holds(V, 1_000));
+    }
+
+    #[test]
+    fn a_lock_during_a_matched_unlock_leaves_the_vault_locked() {
+        use std::sync::{atomic::AtomicBool, atomic::Ordering::SeqCst, mpsc, Arc};
+        use std::time::Duration;
+        let cache = Arc::new(Mutex::new(armed_and_idle()));
+        let open = Arc::new(AtomicBool::new(false));
+        let (started, wait_started) = mpsc::channel();
+        let (locked, wait_locked) = mpsc::channel();
+        let locker = {
+            let (cache, open) = (cache.clone(), open.clone());
+            std::thread::spawn(move || {
+                wait_started.recv().unwrap();
+                // What `crypto_lock` and the auto-lock do: wipe, then lock.
+                guard(&cache).forget();
+                open.store(false, SeqCst);
+                let _ = locked.send(());
+            })
+        };
+        release(&cache, V, true, 1_000, |_key| {
+            started.send(()).unwrap();
+            let _ = wait_locked.recv_timeout(Duration::from_millis(200));
+            open.store(true, SeqCst);
+            Ok(())
+        })
+        .unwrap();
+        locker.join().unwrap();
+        assert!(!open.load(SeqCst));
     }
 
     #[test]
