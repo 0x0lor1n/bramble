@@ -22,6 +22,7 @@ import {
 import { harness, twoWindows, vaultDisk } from "./entry-mutations.harness";
 import { effectivePartStamps, PART_STAMP_FIELDS } from "./parts";
 import { MAX_PASSWORD_CHANGELOG } from "./password-changelog";
+import { acceptRisks } from "./risk-acceptance";
 
 /** A written entry's stamps as combining reads them (own-stamp ones are left out on disk). */
 const eff = (e: Entry) => effectivePartStamps(e, { hlc: e.partStampsAt! });
@@ -107,6 +108,15 @@ const ENTRY_MUTATIONS: Mutation[] = [
 			const a = await h.mutations.add(s, loginWith("x", { urls: [SITE] }));
 			return h.mutations.setIcons(a, [
 				{ id: a.entries[0]!.id, site: "tiny-shop.example", icon: ICON },
+			]);
+		},
+	],
+	[
+		"setAcceptedRisks",
+		async (h: ReturnType<typeof harness>, s: VaultEntries) => {
+			const a = await h.mutations.add(s, login("x"));
+			return h.mutations.setAcceptedRisks(a, [
+				{ id: a.entries[0]!.id, password: "p", kinds: ["weak"] },
 			]);
 		},
 	],
@@ -860,6 +870,77 @@ describe("createEntryMutations", () => {
 		expect(await h.mutations.setTags(tagged, [id], {})).toBe(tagged);
 		expect(await h.mutations.setTags(tagged, ["no-such-id"], { add: ["x"] })).toBe(tagged);
 		expect(h.writes()).toBe(writesBefore);
+	});
+
+	it("accepts risks across a selection in one write, as a synced edit that leaves updatedAt", async () => {
+		let t = 1000;
+		const h = harness(() => t);
+		const seeded = await h.mutations.importMany(empty(), [
+			loginWith("a", { password: "1234" }),
+			loginWith("b", { password: "0000" }),
+			login("c"),
+		]);
+		const [a, b, c] = seeded.entries.map((e) => e.id) as [string, string, string];
+		const writesBefore = h.writes();
+		t = 5000;
+
+		const next = await h.mutations.setAcceptedRisks(seeded, [
+			{ id: a, password: "1234", kinds: ["weak", "breached"] },
+			{ id: b, password: "0000", kinds: ["weak"] },
+		]);
+		expect(h.writes()).toBe(writesBefore + 1);
+		const byId = (id: string) => next.entries.find((e) => e.id === id) as LoginEntryData;
+		expect(byId(a).riskAccepted).toEqual(
+			acceptRisks({ password: "1234" }, ["breached", "weak"], 5000),
+		);
+		expect(byId(b).riskAccepted?.kinds).toEqual(["weak"]);
+		expect(byId(c).riskAccepted).toBeUndefined();
+		// Restamped, so it syncs; the breach write-back, by contrast, is per device.
+		expect(compareHlc(next.stamps.get(a)!, seeded.stamps.get(a)!)).toBeGreaterThan(0);
+		expect(next.stamps.get(c)).toEqual(seeded.stamps.get(c));
+		expect(byId(a).updatedAt).toBe(seeded.entries[0]!.updatedAt);
+		expect(JSON.stringify(await h.mutations.readEntriesPayload())).toContain("riskAccepted");
+	});
+
+	it("skips a login whose password changed since the decision, and other types", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a"), note("n")]);
+		const [a, n] = seeded.entries.map((e) => e.id) as [string, string];
+		const writesBefore = h.writes();
+		const next = await h.mutations.setAcceptedRisks(seeded, [
+			{ id: a, password: "not-p", kinds: ["weak"] },
+			{ id: n, password: "p", kinds: ["weak"] },
+			{ id: "gone", password: "p", kinds: ["weak"] },
+		]);
+		expect(next).toBe(seeded);
+		expect(h.writes()).toBe(writesBefore);
+	});
+
+	it("writes nothing when the acceptance is already the one asked for", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a")]);
+		const id = seeded.entries[0]!.id;
+		const accepted = await h.mutations.setAcceptedRisks(seeded, [
+			{ id, password: "p", kinds: ["weak"] },
+		]);
+		const writesBefore = h.writes();
+		const again = await h.mutations.setAcceptedRisks(accepted, [
+			{ id, password: "p", kinds: ["weak"] },
+		]);
+		expect(again).toBe(accepted);
+		expect(h.writes()).toBe(writesBefore);
+	});
+
+	it("no kinds takes the acceptance off, stamped so the clear outranks an older accept", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a")]);
+		const id = seeded.entries[0]!.id;
+		const accepted = await h.mutations.setAcceptedRisks(seeded, [
+			{ id, password: "p", kinds: ["weak"] },
+		]);
+		const warned = await h.mutations.setAcceptedRisks(accepted, [{ id, password: "p", kinds: [] }]);
+		expect(warned.entries[0]).not.toHaveProperty("riskAccepted");
+		expect(eff(warned.entries[0]!).parts.riskAccepted).toEqual(warned.stamps.get(id));
 	});
 
 	it("tagging does not touch updatedAt, so a bulk tag can't reorder recently-updated", async () => {

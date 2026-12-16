@@ -2,7 +2,7 @@ import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { usePlatform } from "../../../context/PlatformContext";
-import type { Entry } from "../../../hooks/useVault";
+import type { Entry, LoginRisk } from "../../../hooks/useVault";
 import { useVaultRegistry } from "../../../hooks/useVaultRegistry";
 import { availableBulkActions, type BulkAction, isBulkActionEnabled } from "../../bulk-actions";
 import { Button } from "../../components/ui/button";
@@ -21,6 +21,8 @@ interface SelectionBarProps {
 	onExit: () => void;
 	/** An action finished: the selection is spent, but selection mode stays on. */
 	onActionDone: () => void;
+	/** A login's warnings now, accepted ones included, from the list's rows. */
+	risksOf: (id: string) => readonly LoginRisk[];
 }
 
 /** Bulk-action toolbar; replaces the list header while selection mode is on. */
@@ -32,6 +34,7 @@ export function SelectionBar({
 	onDeselectAll,
 	onExit,
 	onActionDone,
+	risksOf,
 }: SelectionBarProps) {
 	const { t } = useLingui();
 	const platform = usePlatform();
@@ -39,7 +42,8 @@ export function SelectionBar({
 
 	const count = selectedEntries.length;
 	const { vaults } = useVaultRegistry();
-	const actions = availableBulkActions(platform, { vaultCount: vaults.length });
+	const context = { vaultCount: vaults.length, risksOf };
+	const actions = availableBulkActions(platform, context);
 	const ids = selectedEntries.map((e) => e.id);
 	// Rendered only while picked, so a dialog's own state resets between runs and an
 	// action that isn't in use costs nothing.
@@ -88,7 +92,7 @@ export function SelectionBar({
 									/>
 								}
 								destructive={action.destructive}
-								disabled={!isBulkActionEnabled(action, selectedEntries)}
+								disabled={!isBulkActionEnabled(action, selectedEntries, context)}
 								onSelect={() => setRunning(action)}
 							>
 								{action.label}
@@ -120,6 +124,7 @@ export function SelectionBar({
 					ids={ids}
 					entries={selectedEntries}
 					hiddenCount={hiddenCount}
+					context={context}
 				/>
 			)}
 		</div>

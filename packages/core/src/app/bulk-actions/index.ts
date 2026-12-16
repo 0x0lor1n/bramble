@@ -1,5 +1,6 @@
 import type { Platform } from "../../context/PlatformContext";
 import type { Entry } from "../../hooks/useVault";
+import { acceptRiskAction } from "./accept-risk";
 import { archiveAction, restoreAction } from "./archive";
 import { deleteAction } from "./delete";
 import { exportAction } from "./export";
@@ -15,6 +16,7 @@ const bulkActions: BulkAction[] = [
 	exportAction,
 	addTagAction,
 	removeTagAction,
+	acceptRiskAction,
 	moveAction,
 	archiveAction,
 	restoreAction,
@@ -30,8 +32,12 @@ export function availableBulkActions(
 }
 
 /** Whether an action can act on this particular selection. */
-export function isBulkActionEnabled(action: BulkAction, entries: Entry[]): boolean {
-	return entries.length > 0 && (action.isEnabled?.(entries) ?? true);
+export function isBulkActionEnabled(
+	action: BulkAction,
+	entries: Entry[],
+	ctx: BulkActionContext = { vaultCount: 1 },
+): boolean {
+	return entries.length > 0 && (action.isEnabled?.(entries, ctx) ?? true);
 }
 
 export type { BulkAction, BulkActionContext, BulkActionDialogProps } from "./types";

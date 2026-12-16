@@ -51,6 +51,7 @@ function show(ids: string[], onDone = () => {}) {
 					ids={ids}
 					entries={ids.map(entry)}
 					hiddenCount={0}
+					context={{ vaultCount: 1 }}
 				/>
 			</PlatformProvider>
 		</I18nProvider>,

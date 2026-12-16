@@ -1,7 +1,9 @@
 import { i18n } from "@lingui/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Entry, PasskeyCredential } from "../../../hooks/useVault";
+import { acceptRisks } from "../../../vault/risk-acceptance";
 import { toListItem } from "./list-item";
+import { isAtRisk } from "./vault-search";
 
 // The modes build copy-item labels through i18n, so a locale has to be active.
 beforeAll(() => {
@@ -136,6 +138,36 @@ describe("toListItem password health", () => {
 		expect(toListItem(login({ password: "" }), true).health).toBeUndefined();
 		const note: Entry = { id: "n1", type: "note", name: "Recovery kit", notes: "…" };
 		expect(toListItem(note, true).health).toBeUndefined();
+	});
+
+	it("lists every current warning, worst first, beside the one health shows", () => {
+		const item = toListItem(login({ breach: breached }), true, { reuseGroup: 0, score: 0 });
+		expect(item.risks).toEqual(["breached", "reused", "weak"]);
+		expect(toListItem(login(), true, { score: 4 }).risks).toEqual([]);
+	});
+
+	it("is accepted, so not at risk, when every warning it has was accepted", () => {
+		const riskAccepted = acceptRisks({ password: "pw" }, ["breached", "weak"], 1);
+		const item = toListItem(login({ breach: breached, riskAccepted }), true, { score: 0 });
+		expect(item.health).toBe("accepted");
+		expect(isAtRisk(item)).toBe(false);
+	});
+
+	it("shows a warning that came after the acceptance", () => {
+		const riskAccepted = acceptRisks({ password: "pw" }, ["weak"], 1);
+		const item = toListItem(login({ breach: breached, riskAccepted }), true, { score: 0 });
+		expect(item.health).toBe("breached");
+	});
+
+	it("is at risk again once the password changes", () => {
+		const riskAccepted = acceptRisks({ password: "pw" }, ["weak"], 1);
+		const item = toListItem(login({ password: "pw2", riskAccepted }), true, { score: 0 });
+		expect(item.health).toBe("weak");
+	});
+
+	it("reads a known accepted warning as accepted before the password is scored", () => {
+		const riskAccepted = acceptRisks({ password: "pw" }, ["reused"], 1);
+		expect(toListItem(login({ riskAccepted }), true, { reuseGroup: 0 }).health).toBe("accepted");
 	});
 });
 

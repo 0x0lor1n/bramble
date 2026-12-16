@@ -29,7 +29,7 @@ import { PART_STAMP_FIELDS } from "./parts";
  * and `tags` for the same reason: an import can seed them, but they are curated locally
  * afterwards, and a hand-added tag must not make the source file look like a new entry. Part
  * stamps are sync bookkeeping every write adds, and old passwords are the log the app keeps: no
- * file can seed one (see password-changelog.ts).
+ * file can seed one (see password-changelog.ts). Accepted risks are a decision made in the vault.
  */
 const METADATA_KEYS = new Set<string>([
 	"id",
@@ -39,6 +39,7 @@ const METADATA_KEYS = new Set<string>([
 	"archivedAt",
 	"tags",
 	"breach",
+	"riskAccepted",
 	"passwordChangelog",
 	...PART_STAMP_FIELDS,
 ]);

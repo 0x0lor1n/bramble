@@ -41,6 +41,12 @@ describe("entryContentKey", () => {
 		expect(entryContentKey(used)).toBe(entryContentKey(login()));
 	});
 
+	// Accepting a risk is a decision made in the vault; no import file carries one.
+	it("ignores accepted risks", () => {
+		const riskAccepted = { kinds: ["weak" as const], fingerprint: "f", at: 1 };
+		expect(entryContentKey(stored(login({ riskAccepted })))).toBe(entryContentKey(login()));
+	});
+
 	// Archiving is vault-local state no import file can carry, so an archived entry must
 	// still match the file it came from; otherwise re-importing quietly duplicates it live.
 	it("ignores the archived state", () => {

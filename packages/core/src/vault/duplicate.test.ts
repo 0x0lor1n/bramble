@@ -17,6 +17,7 @@ const login = {
 	lastUsedAt: 3,
 	archivedAt: 4,
 	breach: { leaked: false, checkedAt: 5 },
+	riskAccepted: { kinds: ["weak"], fingerprint: "f", at: 6 },
 	passkeys: [{ credentialId: "AQID" }],
 	passwordChangelog: [{ password: "old", changedAt: 1 }],
 	partStamps: {},

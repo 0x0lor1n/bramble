@@ -1,6 +1,7 @@
 # Accept risk
 
-Design, not built. Closes #314 (and #373, closed as its duplicate).
+Built 2026-12-16, in every app (the rule and the screens are shared core code). Closes #314
+(and #373, closed as its duplicate).
 
 A login that is weak, reused or in a known breach counts as at risk forever,
 even when its owner can't do anything about it: a bank that only takes a
@@ -25,7 +26,8 @@ puts the login back at risk.
   it in a breach.
 - Easy to undo, on the login itself.
 - Many at once: select the logins at risk and accept them in one go.
-- Syncs with the login, like everything else on it.
+- Syncs with the login, both ways, like everything else on it. Two devices changing it before
+  they sync never make the login a conflict.
 
 ## Non-goals
 
@@ -78,10 +80,10 @@ reuse line already lists the others, and each takes one click.
 `LoginEntryData` gains one optional field:
 
 ```ts
-/** The owner's OK to keep this login's warnings. Applies only while the password matches. */
+/** Synced, unlike `breach`: a decision the owner made, not a device's own check. */
 riskAccepted?: {
 	kinds: ("breached" | "reused" | "weak")[];
-	/** SHA-256 of the password it was given for, hex. */
+	/** SHA-256 of the password they were accepted for, hex. */
 	fingerprint: string;
 	at: number;
 };
@@ -207,20 +209,30 @@ is to open it.
 
 ### Writes, sync and files
 
-- **Accepting** is one mutation over a list of ids, beside `setBreaches`,
-  `setTags` and `setIcons` in the vault mutations, so a bulk accept is one vault
-  write and the detail button calls it with one id. Like the breach write-back
-  it doesn't bump `updatedAt` (it isn't an edit of the login, and "Recently
-  updated" shouldn't jump).
+- **Accepting** is `setAcceptedRisks`, one mutation over a list of decisions
+  (`{ id, password, kinds }`, no kinds to take it off), so a bulk accept is one
+  vault write and the detail button calls it with one. A decision is skipped
+  when its login no longer has the password it was made for, and one that
+  changes nothing writes nothing. Like `setTags` it is a restamped edit, so it
+  syncs, and it leaves `updatedAt` alone (accepting isn't an edit of the login,
+  and "Recently updated" shouldn't jump). The breach write-back, by contrast, is
+  per device and never restamped.
 - **Edits** carry the field through when the password is unchanged (editing a
   website or username keeps the acceptance) and drop it when the password
   changes. The fingerprint makes a missed path harmless, so this is hygiene, not
   the safety rule.
-- **Sync**: a part of its own in `parts.ts` (not in `NOT_PARTS`), so an accept
-  on one device and an edit on another both survive a combine. If a combine
-  pairs it with a different password, the fingerprint voids it. An older app
-  drops the unknown field when it rewrites the entry, which only brings the
-  warning back.
+- **Sync**: a part of its own (any field not in `NOT_PARTS` is), so an accept on
+  one device and an edit on another both survive a combine. If a combine pairs
+  it with another device's new password, the fingerprint voids it. Both devices
+  changing it apart (two accepts, or an accept and a Warn me again) would be a
+  conflict under the general part rule, far too loud for this, so combine rules
+  version 4 lets the later change win, like an icon's (`chooseLater` in
+  `sync/combine.ts`, pinned by a golden vector). Warn me again records the
+  cleared part's stamp, so it outranks an older accept. An older app keeps the
+  field it doesn't know through its own edits (entries aren't stripped on read
+  or write) and shows the login at risk; if it changes the password, the
+  fingerprint voids the acceptance. An older app on rules version 3 leaves two
+  accepts made apart as a conflict; the newer app's combine replaces it.
 - **Imports**: add it to `METADATA_KEYS` in `entry-identity.ts`, like `tags`
   and `breach`, so re-importing a file still matches the login.
 - **Duplicate** drops it, like `breach` and `passkeys`: the copy is a new login
@@ -231,9 +243,8 @@ is to open it.
 ### UI strings
 
 New: **Accept risk**, **Risk accepted**, **Warn me again**, **In a known data
-breach**, and for the bulk dialog **Accept risk for # logins?** (plural) and
-**They no longer count as at risk.** Shown to the user before translating, then
-the usual extract, translate, compile.
+breach**, and for the bulk dialog **Accept risk for # logins?** (plural),
+**They no longer count as at risk.** and the busy label **Accepting…**.
 
 ### Help
 
@@ -248,11 +259,18 @@ back, and **Warn me again** on the login.
   all accepted is `"accepted"`; no field is today's behaviour),
   `list-item.ts` health, and the bulk action's `isEnabled` on mixed
   selections.
-- e2e: extend `e2e/extension/password-health.spec.ts`: a weak login, Accept
-  risk, the count drops and the badge goes; Warn me again brings it back;
-  change the password and it's at risk again. In bulk: at-risk filter, Select
-  all, Accept risk, the dialog's count, **N at risk** gone, and one of them
-  opened shows Risk accepted.
+- Sync: `sync/combine.test.ts` (accept beside an edit, beside a new password,
+  on both sides, and against a Warn me again), the golden vector, and
+  `entry-mutations.test.ts` (restamped, `updatedAt` kept, skipped on a changed
+  password, the clear stamped).
+- e2e: `e2e/extension/password-health.spec.ts`: a weak login, Accept risk, the
+  count drops and the badge goes; Warn me again brings it back; change the
+  password and it's at risk again. In bulk: Select all, Accept risk, the
+  dialog's count, **N at risk** gone, and one of them opened shows Risk
+  accepted. `e2e/sync/accept-risk.spec.ts`: an accept on the laptop shows on
+  the phone and Warn me again on the phone shows on the laptop; both accepting
+  apart (each with an edit of its own, so the check can only pass once they've
+  met) ends combined, with no conflict.
 
 ## Calls I made
 
@@ -264,11 +282,18 @@ back, and **Warn me again** on the login.
   shortcut.
 - No feature flag: it's small, opt-in per login, and one click to undo.
 
-## Left to the builder
+## Settled while building
 
-- Exactly where `carry the field through, drop on a password change` lives (the
-  way `breach` is carried today, or a single writer like `password-changelog.ts`).
-- Whether a login with `weak` accepted but not yet scored after unlock reads as
-  accepted or unscored for that moment.
-- What `combine-into.ts` keeps when merging two logins (keeping it is harmless:
-  the fingerprint decides).
+- The edit screen keeps every field it doesn't edit (`mergeEdit`), so an
+  acceptance survives a username edit with no code; `EntryEditRoute` drops it
+  beside `breach` when the password changes. Other paths rely on the
+  fingerprint.
+- A login whose known warnings (breach, reuse) are all accepted reads as
+  accepted before its password is scored; if the score then finds it weak and
+  weak wasn't accepted, it turns to weak, the same moment today's unscored
+  logins get their standing.
+- In the detail view, a breach counts as a warning whenever the login holds a
+  breached result, as the alert does, even with checks off; the list counts it
+  only while checks are on, as before.
+- `combine-into.ts` is unchanged: whatever acceptance it keeps, the fingerprint
+  decides whether it applies.

@@ -98,6 +98,11 @@ msgstr "{0, plural, one {# elemento de esta copia de seguridad no se puede leer,
 #~ msgid "{0, plural, one {# selected entry goes into the file.} other {# selected entries go into the file.}}"
 #~ msgstr "{0, plural, one {# entrada seleccionada va al archivo.} other {# entradas seleccionadas van al archivo.}}"
 
+#. placeholder {0}: decisions.length
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
+msgstr ""
+
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
 msgid "{0, plural, one {Add # attachment} other {Add # attachments}}"
@@ -672,6 +677,15 @@ msgstr "Se introdujo un código incorrecto en otro dispositivo."
 #: packages/core/src/app/screens/Settings/Settings.tsx
 msgid "About"
 msgstr "Acerca de"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Accept risk"
+msgstr ""
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "Accepting…"
+msgstr ""
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3507,6 +3521,10 @@ msgstr "Se importaron {imported} elementos"
 msgid "Importing…"
 msgstr "Importando..."
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "In a known data breach"
+msgstr ""
+
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
 msgstr "en Bramble Desktop"
@@ -5541,6 +5559,10 @@ msgstr "Revisar"
 msgid "Review what we found in your {0} export"
 msgstr "Revise lo que encontramos en la exportación de {0}"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Risk accepted"
+msgstr ""
+
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
 msgstr "Robot"
@@ -6908,6 +6930,10 @@ msgstr "Coinciden"
 msgid "They match, approve"
 msgstr "Coinciden, aprobar"
 
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "They no longer count as at risk."
+msgstr ""
+
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
 #~ msgstr "Vuelven a la lista y están disponibles de nuevo para autocompletar."
@@ -8072,6 +8098,10 @@ msgstr "Esperando la aplicación de escritorio…"
 #: packages/core/src/app/screens/Settings/components/DeleteVaultSection.tsx
 msgid "Waiting for your key…"
 msgstr "Esperando su clave…"
+
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Warn me again"
+msgstr ""
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

@@ -5,9 +5,10 @@
 // marker), and nothing failed. Anything a mode's `row()` produces now reaches the list by
 // default, and the few fields the list owns are applied over the top.
 
-import type { Entry } from "../../../hooks/useVault";
+import type { Entry, LoginRisk } from "../../../hooks/useVault";
 import type { EntryConflict } from "../../../sync";
 import { isWeakScore, type StrengthScore } from "../../../util/password-strength";
+import { openRisks } from "../../../vault/risk-acceptance";
 import { tagKey } from "../../../vault/tags";
 import { getEntryMode } from "../../entry-modes";
 import { customFieldsCopyItems, customFieldsSearchText } from "../../entry-modes/custom-fields";
@@ -25,18 +26,38 @@ interface ListItemContext {
 	score?: StrengthScore;
 }
 
-function loginHealth(
+/** The warnings known so far: weak waits for the score, the others are known at once. */
+function loginRisks(
+	leaked: boolean,
+	reuseGroup: number | undefined,
+	score: StrengthScore | undefined,
+): LoginRisk[] {
+	const risks: LoginRisk[] = [];
+	if (leaked) risks.push("breached");
+	if (reuseGroup !== undefined) risks.push("reused");
+	if (score !== undefined && isWeakScore(score)) risks.push("weak");
+	return risks;
+}
+
+function loginHealth(entry: Entry, risks: LoginRisk[], scored: boolean): LoginHealth | undefined {
+	if (entry.type !== "login") return undefined;
+	const open = openRisks(entry, risks);
+	if (open.length > 0) return open[0];
+	if (risks.length > 0) return "accepted";
+	if (!entry.password) return entry.passkeys?.length ? "strong" : undefined;
+	return scored ? "strong" : undefined;
+}
+
+function loginStanding(
 	entry: Entry,
 	leaked: boolean,
 	reuseGroup: number | undefined,
 	score: StrengthScore | undefined,
-): LoginHealth | undefined {
-	if (entry.type !== "login") return undefined;
-	if (leaked) return "breached";
-	if (reuseGroup !== undefined) return "reused";
-	if (!entry.password) return entry.passkeys?.length ? "strong" : undefined;
-	if (score === undefined) return undefined;
-	return isWeakScore(score) ? "weak" : "strong";
+): { health?: LoginHealth; risks?: LoginRisk[] } {
+	if (entry.type !== "login") return {};
+	// An empty password is neither weak, reused nor breached.
+	const risks = entry.password ? loginRisks(leaked, reuseGroup, score) : [];
+	return { health: loginHealth(entry, risks, score !== undefined), risks };
 }
 
 /** A mode's row and search text, or the read-only projection when the entry breaks its mode. */
@@ -89,7 +110,7 @@ export function toListItem(
 		type: entry.type,
 		name: entry.name,
 		savedIcon: entry.icon,
-		health: loginHealth(entry, showBreaches && leaked, reuseGroup, score),
+		...loginStanding(entry, showBreaches && leaked, reuseGroup, score),
 		reuseGroup,
 		// Custom fields are shared across all modes, so they fold into copy actions and search
 		// text here rather than in each descriptor.

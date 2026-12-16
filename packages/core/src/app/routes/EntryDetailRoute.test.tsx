@@ -10,6 +10,7 @@ import { EntryDetailRoute } from "./EntryDetailRoute";
 const h = vi.hoisted(() => ({
 	entries: [] as unknown[],
 	setEntriesBreach: vi.fn(async (..._args: unknown[]) => {}),
+	setEntriesAcceptedRisks: vi.fn(async (..._args: unknown[]) => {}),
 	navigate: vi.fn(),
 	report: undefined as PasswordReport | undefined,
 }));
@@ -23,6 +24,7 @@ vi.mock("../../hooks/useVault", () => ({
 		entries: h.entries,
 		conflicts: new Map(),
 		setEntriesBreach: h.setEntriesBreach,
+		setEntriesAcceptedRisks: h.setEntriesAcceptedRisks,
 	}),
 }));
 vi.mock("../../hooks/usePrefs", () => ({
@@ -102,5 +104,22 @@ describe("EntryDetailRoute shared password", () => {
 		await waitFor(() => expect(h.report?.reusedBy).toBe(1));
 		h.report?.onShowReused?.();
 		expect(h.navigate).toHaveBeenCalledWith({ to: "/vault", search: { samePassword: "e" } });
+	});
+
+	it("accepts risks for the password on screen, and takes them off", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("")),
+		);
+		render(<EntryDetailRoute />);
+		await waitFor(() => expect(h.report).toBeDefined());
+		h.report?.onSetAcceptedRisks?.(["weak"]);
+		expect(h.setEntriesAcceptedRisks).toHaveBeenCalledWith([
+			{ id: "e", password: "password", kinds: ["weak"] },
+		]);
+		h.report?.onSetAcceptedRisks?.([]);
+		expect(h.setEntriesAcceptedRisks).toHaveBeenLastCalledWith([
+			{ id: "e", password: "password", kinds: [] },
+		]);
 	});
 });

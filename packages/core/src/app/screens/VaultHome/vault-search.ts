@@ -1,6 +1,6 @@
 // Pure filter + sort for the vault list; the test surface behind VaultHome.
 
-import type { EntryType } from "../../../hooks/useVault";
+import type { EntryType, LoginRisk } from "../../../hooks/useVault";
 import { z } from "../../../zod";
 
 /** Type filter values; "all" disables the filter. */
@@ -67,10 +67,11 @@ export const vaultSearchSchema = z.object({
 
 /**
  * A login password's standing, worst first: in a known breach (while breach checks are on), used
- * by another live login, easy to guess, or none of those. Absent for other types, for a login with
- * neither password nor passkey, and for a password not scored yet.
+ * by another live login, easy to guess, warned about but every warning accepted, or none of those.
+ * Absent for other types, for a login with neither password nor passkey, and for a password not
+ * scored yet.
  */
-export type LoginHealth = "breached" | "reused" | "weak" | "strong";
+export type LoginHealth = LoginRisk | "accepted" | "strong";
 
 /** The fields the search reads. A `VaultListItem` satisfies this. */
 export interface SearchableEntry {
@@ -90,13 +91,15 @@ export interface SearchableEntry {
 	/** Has at least one attachment. */
 	hasFiles?: boolean;
 	health?: LoginHealth;
+	/** Every warning the login has now, accepted ones included, worst first. */
+	risks?: LoginRisk[];
 	/** Shared by the live logins with the same password; absent when no other login has it. */
 	reuseGroup?: number;
 }
 
-/** What the Overview's At Risk card counts and lists. */
+/** What the at-risk count counts and its filter lists: a warning not accepted. */
 export function isAtRisk(item: Pick<SearchableEntry, "health">): boolean {
-	return item.health !== undefined && item.health !== "strong";
+	return item.health !== undefined && item.health !== "strong" && item.health !== "accepted";
 }
 
 /** Split a raw query into lowercased tokens. */

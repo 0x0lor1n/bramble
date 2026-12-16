@@ -3,7 +3,8 @@ import type { Entry, EntryData } from "../hooks/useVault";
 /**
  * A new entry seeded from an existing one (#212): what the user typed, not its history.
  * Passkeys stay behind, since a second copy of a private key is a cloned authenticator;
- * so do the password changelog, breach result, timestamps and sync stamps.
+ * so do the password changelog, breach result, accepted risks (the copy is a new login, and
+ * reuses the password), timestamps and sync stamps.
  */
 export function duplicateEntry(entry: Entry, name: string): EntryData {
 	const {
@@ -18,7 +19,13 @@ export function duplicateEntry(entry: Entry, name: string): EntryData {
 		...data
 	} = entry;
 	if (data.type === "login") {
-		const { passkeys: _passkeys, passwordChangelog: _changelog, breach: _breach, ...login } = data;
+		const {
+			passkeys: _passkeys,
+			passwordChangelog: _changelog,
+			breach: _breach,
+			riskAccepted: _riskAccepted,
+			...login
+		} = data;
 		return { ...login, name };
 	}
 	return { ...data, name };

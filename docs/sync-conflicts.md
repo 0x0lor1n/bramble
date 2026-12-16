@@ -263,7 +263,9 @@ and `lastUsedAt` (take the latest), `breach` (follows whichever credential is ke
 replaced it, not when the versions combined). A different `type` on the two sides is a conflict.
 `customFields` has no item ids, so it is one part: both devices editing custom fields is a
 conflict, unless the two differ only in which recovery codes are marked used; then every mark is
-kept (rules version 3, [custom-fields.md](custom-fields.md)).
+kept (rules version 3, [custom-fields.md](custom-fields.md)). A login's `riskAccepted` changed on
+both devices never conflicts: the later change wins (rules version 4,
+[accept-risk.md](accept-risk.md)).
 
 ### Part stamps
 

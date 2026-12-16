@@ -2,7 +2,8 @@ import { i18n } from "@lingui/core";
 import { FileDown } from "lucide-react";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Platform } from "../../context/PlatformContext";
-import type { Entry } from "../../hooks/useVault";
+import type { Entry, LoginRisk } from "../../hooks/useVault";
+import { acceptRisks } from "../../vault/risk-acceptance";
 import { availableBulkActions, type BulkAction, isBulkActionEnabled } from "./index";
 
 // Reading any descriptor's `label` goes through i18n._.
@@ -49,6 +50,7 @@ describe("availableBulkActions", () => {
 		expect(availableBulkActions(platform({}, {})).map((a) => a.id)).toEqual([
 			"add-tag",
 			"remove-tag",
+			"accept-risk",
 			"archive",
 			"restore",
 			"delete",
@@ -62,6 +64,7 @@ describe("availableBulkActions", () => {
 		expect(availableBulkActions(platform({}, {}), { vaultCount: 2 }).map((a) => a.id)).toEqual([
 			"add-tag",
 			"remove-tag",
+			"accept-risk",
 			"move",
 			"archive",
 			"restore",
@@ -102,6 +105,19 @@ describe("isBulkActionEnabled", () => {
 		expect(isBulkActionEnabled(restore, [login("a", 1)])).toBe(true);
 		expect(isBulkActionEnabled(restore, [login("a", 1), login("b")])).toBe(true);
 		expect(isBulkActionEnabled(restore, [login("a"), login("b")])).toBe(false);
+	});
+
+	// Whether a login is reused or weak takes the whole vault and the score, so the list says.
+	it("offers accept risk only while a selected login has a warning not yet accepted", () => {
+		const accept = actionById("accept-risk");
+		const risks: Record<string, LoginRisk[]> = { a: ["weak"], b: [] };
+		const ctx = { vaultCount: 1, risksOf: (id: string) => risks[id] ?? [] };
+		expect(isBulkActionEnabled(accept, [login("a"), login("b")], ctx)).toBe(true);
+		expect(isBulkActionEnabled(accept, [login("b")], ctx)).toBe(false);
+		const riskAccepted = acceptRisks({ password: "p" }, ["weak"], 1);
+		expect(isBulkActionEnabled(accept, [{ ...login("a"), riskAccepted } as Entry], ctx)).toBe(
+			false,
+		);
 	});
 
 	// A standalone descriptor, not a spread of a registered one: spreading evaluates the

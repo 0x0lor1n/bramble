@@ -37,8 +37,9 @@ import { mergeEntriesPayload } from "./vault-merge";
 export const COMBINE_CONCURRENT_EDITS = true;
 /** The combine rules' version; a newer one's result descends from an older one's. 2: an icon
  *  changed on both sides never conflicts (chooseIcon). 3: custom fields that differ only in which
- *  recovery codes are marked used combine (combineUsedMarks). */
-export const COMBINE_RULES_VERSION = 3;
+ *  recovery codes are marked used combine (combineUsedMarks). 4: accepted risks changed on both
+ *  sides never conflict (chooseLater). */
+export const COMBINE_RULES_VERSION = 4;
 
 /** One version of an entry, sealed and decrypted. */
 export interface Sibling {
@@ -126,6 +127,14 @@ function chooseIcon(a: Side, b: Side): "a" | "b" {
 	return !sb || (sa && compareHlc(sa, sb) >= 0) ? "a" : "b";
 }
 
+/** A part both sides changed that is never worth a conflict: the later change wins. Accepted
+ *  risks (docs/accept-risk.md): a decision about warnings, not content anyone would compare. */
+function chooseLater(a: Side, b: Side, part: string): "a" | "b" {
+	const sa = partStamp(a, part);
+	const sb = partStamp(b, part);
+	return !sb || (sa && compareHlc(sa, sb) >= 0) ? "a" : "b";
+}
+
 /** The stamp an item on both sides keeps: a stale side's claim yields to an add it has seen. */
 function itemStamp(a: Side, sa: Hlc, b: Side, sb: Hlc): Hlc {
 	if (a.stale && seen(sb, b, a)) return sb;
@@ -166,7 +175,11 @@ function combinePair(a: Side, b: Side): Side | null {
 	for (const name of [...names].sort()) {
 		const pick =
 			choosePart(a, b, name, aParts.get(name), bParts.get(name)) ??
-			(name === "icon" ? chooseIcon(a, b) : null);
+			(name === "icon"
+				? chooseIcon(a, b)
+				: name === "riskAccepted"
+					? chooseLater(a, b, name)
+					: null);
 		if (!pick && name === "customFields") {
 			const marked = combineUsedMarks(
 				a.data.customFields as CustomField[] | undefined,

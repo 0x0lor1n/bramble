@@ -82,6 +82,13 @@ const entryUnion = z.discriminatedUnion("type", [
 		password: z.string(),
 		totp: z.string().optional(),
 		breach: z.object({ leaked: z.boolean(), checkedAt: z.number() }).optional(),
+		riskAccepted: z
+			.object({
+				kinds: z.array(z.enum(["breached", "reused", "weak"])),
+				fingerprint: z.string(),
+				at: z.number(),
+			})
+			.optional(),
 		autofillEnabled: z.boolean().optional(),
 		autoSubmit: z.boolean().optional(),
 		subdomainMatch: z.enum(["etld1", "exact", "subdomain"]).optional(),

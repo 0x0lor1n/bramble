@@ -10,7 +10,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import type { Entry, EntryType } from "../../../hooks/useVault";
+import type { Entry, EntryType, LoginRisk } from "../../../hooks/useVault";
 import type { VaultSyncSummary } from "../../../vault/sync-summary";
 import { AddDropdown } from "../../components/AddDropdown";
 import { EntryRow } from "../../components/EntryRow";
@@ -69,6 +69,8 @@ export interface VaultListItem {
 	secondary: string;
 	/** Logins only: the password's standing, for the badge and the Overview. */
 	health?: LoginHealth;
+	/** Logins only: every warning it has now, accepted ones included, for Accept risk. */
+	risks?: LoginRisk[];
 	/** Shared by the live logins with the same password, for the same-password filter. */
 	reuseGroup?: number;
 	passkeys?: number;
@@ -211,6 +213,11 @@ export function VaultHome({
 		() => entries.filter((e) => selected.has(e.id)),
 		[entries, selected],
 	);
+	// Accept risk reads them from the rows: an entry alone can't say it's reused or weak.
+	const risksOf = useMemo(() => {
+		const risks = new Map(items.map((item) => [item.id, item.risks ?? []]));
+		return (id: string) => risks.get(id) ?? [];
+	}, [items]);
 
 	// The counts describe the LIVE vault. An archived entry is one the user has put out
 	// of use, so counting it would inflate "Total Items" and, worse, keep a breached
@@ -355,6 +362,7 @@ export function VaultHome({
 								// Clears the selection but stays in selection mode: finishing one action
 								// is usually the middle of a cleanup pass, not the end of it.
 								onActionDone={() => setSelected(EMPTY_SELECTION)}
+								risksOf={risksOf}
 							/>
 						) : undefined
 					}
@@ -472,5 +480,5 @@ export function VaultHome({
 }
 
 function riskOf(health: LoginHealth | undefined) {
-	return health === "strong" ? undefined : health;
+	return health === "strong" || health === "accepted" ? undefined : health;
 }

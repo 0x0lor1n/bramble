@@ -169,6 +169,21 @@ it("a changed password drops the old password's breach result while checks are o
 	expect(saved.breach).toBeUndefined();
 });
 
+// The fingerprint already voids it; this keeps a stale one from riding along forever.
+it("a changed password drops the old password's accepted risks; an unchanged one keeps them", async () => {
+	const riskAccepted = { kinds: ["weak"], fingerprint: "f", at: 1 };
+	const opened = version(1000, "p");
+	const data = { ...opened.data, riskAccepted };
+	h.entries = [data];
+	h.openVersion.mockReturnValue({ ...opened, data });
+	render(<EntryEditRoute />);
+	await h.form!.onSave({ ...login("p"), username: "renamed" });
+	expect(h.updateEntry.mock.calls[0]?.[1]).toMatchObject({ riskAccepted });
+	await h.form!.onSave(login("mine"));
+	const saved = h.updateEntry.mock.calls[1]?.[1] as Record<string, unknown>;
+	expect(saved).not.toHaveProperty("riskAccepted");
+});
+
 it("cancel and save leave through the route's back, not a fresh push", () => {
 	h.entries = [login("p")];
 	render(<EntryEditRoute />);

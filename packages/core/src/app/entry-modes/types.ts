@@ -1,7 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { FieldValues } from "react-hook-form";
-import type { BreachStatus, Entry, EntryData, VisibleEntryType } from "../../hooks/useVault";
+import type {
+	BreachStatus,
+	Entry,
+	EntryData,
+	LoginRisk,
+	VisibleEntryType,
+} from "../../hooks/useVault";
 
 /** Props for a mode's form-body component; the host owns the form context and chrome. */
 export interface EntryFieldsProps {
@@ -20,6 +26,8 @@ export interface PasswordReport {
 	reusedBy: number;
 	/** List them. */
 	onShowReused?: () => void;
+	/** Accept these warnings for the current password; none takes the acceptance off. */
+	onSetAcceptedRisks?: (kinds: LoginRisk[]) => void;
 }
 
 /** Props for a mode's detail-body component; the host owns chrome, header, footer, clipboard. */

@@ -9,7 +9,7 @@ import type { CryptoAdapter } from "../adapters/crypto";
 import type { StorageAdapter } from "../adapters/storage";
 import { type IconResult, iconFetchSite } from "../entry-icons/fetch-queue";
 import type { EntryIcon } from "../entry-icons/saved";
-import type { BreachResult, Entry, EntryData } from "../hooks/useVault";
+import type { BreachResult, Entry, EntryData, RiskDecision } from "../hooks/useVault";
 import type {
 	Causal,
 	EntriesPayload,
@@ -47,6 +47,7 @@ import {
 	withSupersededPasswords,
 } from "./password-changelog";
 import { publishToPlatform } from "./publish-index";
+import { acceptRisks } from "./risk-acceptance";
 import { normalizeTags, tagKey, tagsEqual } from "./tags";
 import { withVaultWriteLock } from "./write-lock";
 
@@ -195,6 +196,15 @@ export interface EntryMutations {
 	 * data. A result is skipped when its login is gone or no longer has the password it checked.
 	 */
 	setBreaches(current: VaultEntries, results: readonly BreachResult[]): Promise<VaultEntries>;
+	/**
+	 * Accept warnings on a selection of logins, or take acceptances off, in one write. A decision
+	 * syncs, so each is an edit, with `updatedAt` left alone as for tags. One is skipped when its
+	 * login is gone or no longer has the password it was made for.
+	 */
+	setAcceptedRisks(
+		current: VaultEntries,
+		decisions: readonly RiskDecision[],
+	): Promise<VaultEntries>;
 	/**
 	 * Save fetched icons in one write. Unlike breach results these sync, so each is an edit, with
 	 * `updatedAt` left alone as for tags. A result is skipped when its login is gone, is now for
@@ -637,6 +647,44 @@ export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 		return persist({ ...current, entries, stamps, causal });
 	};
 
+	// One write for the selection, like setTags, and like it `updatedAt` is left alone: accepting
+	// edits nothing the user reads as the login's content.
+	const setAcceptedRisks = async (
+		current: VaultEntries,
+		decisions: readonly RiskDecision[],
+	): Promise<VaultEntries> => {
+		const byId = new Map(decisions.map((d) => [d.id, d]));
+		const changing = new Set(
+			current.entries
+				.filter((e) => {
+					const d = byId.get(e.id);
+					if (!d || e.type !== "login" || e.password !== d.password) return false;
+					const wanted = d.kinds.length ? acceptRisks(e, d.kinds, 0) : undefined;
+					const had = e.riskAccepted;
+					return wanted
+						? had?.fingerprint !== wanted.fingerprint || had.kinds.join() !== wanted.kinds.join()
+						: had !== undefined;
+				})
+				.map((e) => e.id),
+		);
+		if (changing.size === 0) return current;
+		const c = await clock();
+		const stamps = new Map(current.stamps);
+		const causal = new Map(current.causal);
+		const entries = current.entries.map((e) => {
+			if (!changing.has(e.id) || e.type !== "login") return e;
+			const hlc = c.send();
+			const version = editVersion(current, e.id, hlc);
+			stamps.set(e.id, version.hlc);
+			causal.set(e.id, version.causal);
+			const kinds = byId.get(e.id)?.kinds ?? [];
+			const { riskAccepted: _riskAccepted, ...rest } = e;
+			const next = kinds.length ? { ...e, riskAccepted: acceptRisks(e, kinds, hlc.wall) } : rest;
+			return withPartStamps(next, priorOf(current, e.id), version.hlc);
+		});
+		return persist({ ...current, entries, stamps, causal });
+	};
+
 	return {
 		readEntriesPayload,
 		persist,
@@ -950,6 +998,8 @@ export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 		setArchived,
 
 		setTags,
+
+		setAcceptedRisks,
 
 		sealAll,
 		rekeyPayload,

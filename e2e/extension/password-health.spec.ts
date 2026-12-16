@@ -87,3 +87,83 @@ test("a breach check the service refuses says so, and Try again gets through", a
 	await popup.getByRole("button", { name: "Try again" }).click();
 	await expect(popup.getByText("Checked for breaches just now")).toBeVisible();
 });
+
+// #314: a password the owner can't change (a PIN a site requires) stays at risk forever, so the
+// count stops meaning anything. Accept risk takes it out, for that password only.
+test("Accept risk takes a login out of at risk until its password changes", async ({
+	context,
+	extensionId,
+}) => {
+	await createVault(await context.newPage(), extensionId);
+	const popup = await context.newPage();
+	await openPopup(popup, extensionId);
+	await addLogin(popup, "Door code", "letr0237");
+	await addLogin(popup, "Mail", UNIQUE);
+	const atRisk = popup.getByRole("button", { name: /at risk/ });
+	await expect(atRisk).toHaveText("1 at risk");
+	// The status bar counts items and logins at risk in one render, so with "2 items" on screen a
+	// missing "at risk" means none, not a list that isn't drawn.
+	const listShown = popup.getByText("2 items", { exact: true });
+	const back = popup.getByRole("button", { name: "Go back" });
+	const doorCode = popup.getByText("Door code", { exact: true });
+
+	await doorCode.click();
+	await popup.getByRole("button", { name: "Accept risk" }).click();
+	await expect(popup.getByText("Risk accepted")).toBeVisible();
+	await expect(popup.getByText("Weak password")).toBeVisible();
+	await back.click();
+	await expect(listShown).toBeVisible();
+	await expect(atRisk).toHaveCount(0);
+	await expect(popup.getByText("Weak", { exact: true })).toHaveCount(0);
+
+	await doorCode.click();
+	await popup.getByRole("button", { name: "Warn me again" }).click();
+	await expect(popup.getByRole("button", { name: "Accept risk" })).toBeVisible();
+	await back.click();
+	await expect(atRisk).toHaveText("1 at risk");
+	await expect(popup.getByText("Weak", { exact: true })).toHaveCount(1);
+
+	// A new password is a new decision.
+	await doorCode.click();
+	await popup.getByRole("button", { name: "Accept risk" }).click();
+	await expect(popup.getByText("Risk accepted")).toBeVisible();
+	await popup.getByRole("button", { name: "Edit entry" }).click();
+	await popup
+		.getByLabel(/^Password$/)
+		.first()
+		.fill("letr0238");
+	await popup.getByRole("button", { name: /Save Login/i }).click();
+	await expect(popup.getByRole("button", { name: "Accept risk" })).toBeVisible();
+	await back.click();
+	await expect(atRisk).toHaveText("1 at risk");
+});
+
+test("Accept risk on a selection accepts every login in it with a warning", async ({
+	context,
+	extensionId,
+}) => {
+	await createVault(await context.newPage(), extensionId);
+	const popup = await context.newPage();
+	await openPopup(popup, extensionId);
+	await addLogin(popup, "Forum", SHARED);
+	await addLogin(popup, "Game", SHARED);
+	await addLogin(popup, "Door code", "letr0237");
+	await addLogin(popup, "Mail", UNIQUE);
+	await expect(popup.getByRole("button", { name: /at risk/ })).toHaveText("3 at risk");
+
+	await popup.getByRole("button", { name: "Select items" }).click();
+	await popup.getByRole("button", { name: "Select all" }).click();
+	await popup.getByRole("button", { name: "Actions" }).click();
+	await popup.getByRole("menuitem", { name: "Accept risk" }).click();
+	const modal = popup.getByRole("dialog");
+	await expect(modal.getByText("Accept risk for 3 logins?")).toBeVisible();
+	await modal.getByRole("button", { name: "Accept risk" }).click();
+	await expect(modal).toHaveCount(0);
+	await popup.getByRole("button", { name: "Done selecting" }).click();
+
+	await expect(popup.getByText("4 items", { exact: true })).toBeVisible();
+	await expect(popup.getByRole("button", { name: /at risk/ })).toHaveCount(0);
+	await expect(popup.getByText("Reused", { exact: true })).toHaveCount(0);
+	await popup.getByText("Game", { exact: true }).click();
+	await expect(popup.getByText("Risk accepted")).toBeVisible();
+});
