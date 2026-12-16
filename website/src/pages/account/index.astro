@@ -1,19 +1,17 @@
 ---
-import Footer from "@/components/Footer.astro";
-import Header from "@/components/Header.astro";
+import Footer from "@site/components/Footer.astro";
+import Header from "@site/components/Header.astro";
 import Switch from "@/components/Switch.astro";
 import CreditCard from "@tabler/icons/outline/credit-card.svg";
 import CurrencyBitcoin from "@tabler/icons/outline/currency-bitcoin.svg";
 import CurrencyMonero from "@tabler/icons/outline/currency-monero.svg";
-import { Button } from "@/components/starwind/button";
-import Layout from "@/layouts/Layout.astro";
-import { MAX_MONTHS, MIN_MONTHS, PRICE_PER_MONTH } from "@/scripts/account/pricing";
+import { Button } from "@site/components/starwind/button";
+import Layout from "@site/layouts/Layout.astro";
+import { MAX_MONTHS, MIN_MONTHS, PRICE_PER_MONTH } from "@site/pricing";
+import { box, field, tint } from "@site/styles/classes";
 
 // The account is its number; the mailbox is one thing it pays for, in a section of its own.
-const tint = "bg-tint-ink text-background hover:bg-tint-ink/90 dark:text-on-tint";
 const label = "text-xs font-semibold tracking-[0.07em] text-tint-ink uppercase";
-const box = "rounded-xl border-0 bg-input-background px-3.5 py-2.5";
-const field = `w-full ${box}`;
 const MONTHS = [6, 12, 24, 36];
 ---
 
@@ -219,9 +217,8 @@ const MONTHS = [6, 12, 24, 36];
 								</p>
 							</div>
 
-							<!-- Three ways to pay, each the same weight. Bitcoin and Monero are behind a flag: until
-							     they launch, a card is the only way and the choice isn't shown. -->
-							<fieldset data-ff="crypto" class="grid grid-cols-3 gap-2">
+							<!-- Three ways to pay, each the same weight. -->
+							<fieldset class="grid grid-cols-3 gap-2">
 								<legend class="sr-only">Pay with</legend>
 								<label class="choice relative gap-2 py-3">
 									<input type="radio" name="method" value="card" checked class="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-[1.1rem] border-0 bg-transparent opacity-0" />
@@ -325,39 +322,6 @@ const MONTHS = [6, 12, 24, 36];
 				grid-template-rows: subgrid;
 			}
 		}
-	}
-	/* A radio drawn as a tile; the chosen one takes the tint. */
-	.choice {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
-		border: 1px solid var(--border);
-		border-radius: 1.1rem;
-		background: var(--background);
-		cursor: pointer;
-		line-height: 1.3;
-	}
-	.choice:hover {
-		background: var(--muted);
-	}
-	.choice:has(:checked) {
-		background: color-mix(in oklab, var(--tint) 55%, var(--background));
-		border-color: var(--tint-ink);
-		box-shadow: inset 0 0 0 1px var(--tint-ink);
-	}
-	:global(.dark) .choice:has(:checked) {
-		background: color-mix(in oklab, var(--tint) 28%, var(--background));
-	}
-	.choice:has(:checked) :global(svg) {
-		color: var(--tint-ink);
-	}
-	.choice:has(:focus-visible) {
-		outline: 2px solid var(--tint-ink);
-		outline-offset: 2px;
-	}
-	.choice:has(:checked) .text-muted-foreground {
-		color: inherit;
 	}
 </style>
 

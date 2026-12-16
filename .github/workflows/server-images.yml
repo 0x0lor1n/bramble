@@ -121,7 +121,7 @@ jobs:
                 echo "file=services/nostr-relay/node/Dockerfile"
                 echo "port=7400"
                 echo "health=/"
-                echo "license=GPL-3.0-only"
+                echo "license=AGPL-3.0-only"
                 echo "title=Bramble signalling relay"
               } >> "$GITHUB_OUTPUT" ;;
           esac

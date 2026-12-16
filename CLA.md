@@ -20,7 +20,7 @@ Bramble.
    file is the complete statement of the permission. This agreement does not repeat, add to or
    change it.
 
-2. **AGPL parts are not covered.** `services/mailbox`, and any other path that
+2. **AGPL parts are not covered.** `services/`, and any other path that
    APP-STORE-EXCEPTION.md excludes, is licensed under the GNU Affero General Public License
    version 3 (AGPLv3; see `services/mailbox/LICENSE`). You license a contribution to such a path
    under the AGPLv3 only. The app store permission does not apply to it.

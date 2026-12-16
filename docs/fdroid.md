@@ -19,7 +19,9 @@ The recipe is [`fdroid/app.bramble.mobile.yml`](fdroid/app.bramble.mobile.yml). 
   against a rebuild ([reproducible-builds.md](reproducible-builds.md)). The recipe installs the
   same pinned tools as `docker/reproducible-android.sh`: Rust 1.95.0, cargo-ndk 4.1.2, wasm-pack
   0.13.1 (newer ones build wasm-bindgen from source and change the WASM), NDK 27.3.13750724, Node
-  24. A bump to any of them in `android-release.yml` goes in the recipe too.
+  24. A bump to any of them in `android-release.yml` goes in the recipe too. So does pnpm: the recipe
+  installs the version `packageManager` names at the built commit (10.33.0 for 0.40.0, 12.29.0
+  for later releases).
 - **Signing only adds a signature.** F-Droid moves our signature onto its build with
   `apksigcopier`, which needs every other byte of the two APKs equal. `apksigner` normally rewrites
   the zip padding as it signs, so `scripts/release.ts` signs with `--alignment-preserved`. Gradle
@@ -45,30 +47,31 @@ not depended on Node's minor version.
 
 ## Scanner
 
-F-Droid's scanner runs after `prebuild`, so it sees what the build generated. Every `scanignore`
-and `scandelete` path must exist at that point, and every `scanignore` must match something, or
-the scan fails.
+F-Droid's scanner runs after `prebuild` and before `build`. A reviewer asked that nothing be built
+in `prebuild`, so `prebuild` only installs npm packages and `build` compiles everything, and the
+scanner sees the source and the packages, never our own output. Every `scanignore` and `scandelete`
+path must cover at least one file the scanner flags when it runs, or the scan fails.
 
-- `scanignore`: the Rust libraries and the WASM the app is built from, and `node_modules/.pnpm`,
-  where npm packages keep their prebuilt binaries.
-- `scandelete`: Cargo's `target/`, the other generated copies, and the test fixtures (zips and one
-  `.bin`) that never reach the app. A new binary fixture anywhere in the repo needs adding here.
+- `scanignore`: `node_modules/.pnpm`, where npm packages keep their prebuilt binaries.
+- `scandelete`: the test fixtures (zips and one `.bin`) that never reach the app, and the
+  entry-icons sources (`notion.so.png` reads as a shared library). They're deleted before `build`
+  runs, so the build mustn't read them. A new binary fixture anywhere in the repo, or a file whose
+  name contains `.so.`, `.jar` or `.apk`, needs adding here.
 
 ## Submitting
 
 The first merge request, [!43708](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/43708), was
-closed on 2026-08-11. Its branch `app.bramble.mobile` on the fork still exists, so it can be
-reopened with the new recipe:
+closed on 2026-08-11 and reopened on 2026-12-15 with the recipe for 0.40.0. To send a new recipe:
 
-1. Cut an Android release with `--alignment-preserved` signing and the JSON Capacitor config (the
-   first after 0.39.1).
+1. Cut an Android release. 0.40.0 was the first with `--alignment-preserved` signing and the JSON
+   Capacitor config.
 2. Point the build entry and `CurrentVersion` at it: `versionName`, `versionCode`, and `commit`
    as the full hash of the `<version>-android` tag.
 3. In the fork: copy the recipe to `metadata/app.bramble.mobile.yml`, run `fdroid rewritemeta
    app.bramble.mobile` and `fdroid lint app.bramble.mobile` (both should change and report
    nothing), commit, push to `app.bramble.mobile`.
-4. Reopen the merge request. Its `fdroid build` job builds the tag and compares it with the GitHub
-   APK. A green pipeline that produced no APK means the build was skipped.
+4. Open or update the merge request. Its `fdroid build` job builds the tag and compares it with
+   the GitHub APK. A green pipeline that produced no APK means the build was skipped.
 
 After it's merged, F-Droid finds each new `<version>-android` tag by itself (`UpdateCheckMode:
 Tags`) and reads the version from `build.gradle`. Nothing else is needed per release.
@@ -95,13 +98,19 @@ F-Droid's unsigned APK lands in `fdroiddata/tmp/`. With `binary:` in the recipe,
 compares it with the release and fails with "compared built binary to supplied reference binary but
 failed" when they differ.
 
-Checked 2026-12-14 on 0.39.1, with its Capacitor config swapped for the JSON one: the scanner
-passed, and F-Droid's build matched the published APK byte for byte once padded the way `apksigner`
-padded it. 0.39.1 itself fails the check, since it predates `--alignment-preserved`.
+Checked 2026-12-15 on 0.40.0, the first release signed with `--alignment-preserved`: the scanner
+passed, and `fdroid build` reported "compared built binary to supplied reference binary
+successfully" with our signer. Checked again 2026-12-16 after moving the build from `prebuild` to
+`build`, with the same result. Before that, 0.39.1 matched byte for byte only once padded the way
+`apksigner` padded it.
+
+Under emulation `cargo install` can hang with finished `rustc` processes never reaped (zombies, no
+CPU). That's the emulator, not the recipe: stop the container and run it again.
 
 ## Things a reviewer may still ask about
 
-- `npm install -g pnpm`: pnpm isn't packaged in Debian.
+- `npm install -g pnpm`: pnpm isn't packaged in Debian. From pnpm 12 the npm package installs a
+  prebuilt native binary (`@pnpm/exe.linux-x64`) rather than JavaScript.
 - wasm-pack downloads the prebuilt wasm-bindgen that `Cargo.lock` names, as on CI. Newer
   wasm-pack builds it from source without a lockfile, which gave a different WASM.
 - `sdkmanager "platforms;android-37.0"`: yubikit 3.2+ needs API 37 to compile against.

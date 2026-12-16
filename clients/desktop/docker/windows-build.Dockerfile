@@ -52,10 +52,13 @@ RUN printf '#!/bin/sh\nexec /usr/bin/makensis "-XSetDateSave off" "$@"\n' > /usr
 
 ARG NODE_VERSION=24.21.0
 ARG NODE_SHA256=6ad1325edbdb5649c379b75a237147a666c95d4f9ae8d340fef2d1575d289ad2
+# Node 24 ships a corepack too old for pnpm 12.
+ARG COREPACK_VERSION=0.37.0
 RUN curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-arm64.tar.xz" \
     && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner \
     && rm /tmp/node.tar.xz \
+    && npm install -g corepack@${COREPACK_VERSION} \
     && corepack enable
 
 # rust-toolchain.toml pins the toolchain; rustup fetches it on first use, as in linux-build.

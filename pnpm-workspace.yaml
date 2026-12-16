@@ -1,24 +1,30 @@
 packages:
   - packages/theme
+  - packages/site
   - packages/core
   - clients/extension
   - clients/mobile
   - clients/desktop
   - website
   - services/nostr-relay/cf-worker
+  - services/site-router
   - services/mailbox
 
-# Build scripts the cf-worker's wrangler toolchain needs to fetch its platform
-# binaries; pnpm blocks unapproved postinstall scripts by default.
-onlyBuiltDependencies:
-  - esbuild
-  - workerd
+# Supply-chain guards, both on by default from pnpm 11. A version under a day old isn't resolved
+# (most hijacked releases are pulled within the hour), and only direct dependencies may come
+# from git or a tarball URL.
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
 
-# better-sqlite3 ships N-API binaries for every platform we run on (prebuilds/) and loads them
-# first. Allowing its build only makes pnpm run node-gyp, which fails on a runner whose Visual
-# Studio node-gyp cannot recognise.
-ignoredBuiltDependencies:
-  - better-sqlite3
+# pnpm fails the install when a dependency has a build script that isn't listed here.
+allowBuilds:
+  # The cf-worker's wrangler toolchain needs these to fetch its platform binaries.
+  esbuild: true
+  workerd: true
+  # better-sqlite3 ships N-API binaries for every platform we run on (prebuilds/) and loads them
+  # first. Allowing its build only makes pnpm run node-gyp, which fails on a runner whose Visual
+  # Studio node-gyp cannot recognise.
+  better-sqlite3: false
 
 # Transitive advisory pins, each forced by a dev tool that still ranges onto a
 # vulnerable version. None ship to users: all are Node-only build/test tooling.

@@ -1,6 +1,6 @@
 // node --test scripts/docs-gates.test.ts
 //
-// Help-article text that waits for a release: the gate logic in website/src/doc-gates.ts, and the
+// Help-article text that waits for a release: the gate logic in packages/site/src/doc-gates.ts, and the
 // status report in scripts/docs-gates.ts. The git lookup runs against a scratch repository with
 // real commits and tags, laid out the way releases tag this one.
 
@@ -14,6 +14,7 @@ import {
 	articleGate,
 	changedOn,
 	type GateStatus,
+	gateStatus,
 	parseGates,
 	parseOn,
 	parseReleaseTag,
@@ -25,8 +26,15 @@ import {
 	TARGETS,
 	type TaggedRelease,
 	type Target,
-} from "../website/src/doc-gates.ts";
-import { describeGates, filesAt, fixGates, prePush, unreachableGates } from "./docs-gates.ts";
+} from "../packages/site/src/doc-gates.ts";
+import {
+	describeGates,
+	filesAt,
+	fixGates,
+	prePush,
+	sitePrePush,
+	unreachableGates,
+} from "./docs-gates.ts";
 
 const COMMIT = "8edb1d72";
 
@@ -302,6 +310,16 @@ describe("releaseTagsContaining", () => {
 		assert.throws(() => releaseTagsContaining("0000000", repo), /history/);
 	});
 
+	it("reads another clone's tags when BRAMBLE_REPO_DIR names one", () => {
+		process.env.BRAMBLE_REPO_DIR = repo;
+		try {
+			assert.equal(gateStatus(second, "desktop").state, "all");
+			assert.equal(gateStatus(second, "desktop android").state, "partial");
+		} finally {
+			delete process.env.BRAMBLE_REPO_DIR;
+		}
+	});
+
 	// A shallow clone can't tell which tags contain a commit; reading it as "not shipped" would
 	// quietly put old text back on the site.
 	it("refuses a shallow clone", () => {
@@ -469,6 +487,21 @@ describe("after a rebase", () => {
 		assert.equal(readFileSync(join(repo, COMPONENTS, "Box.astro"), "utf8"), box(rebased));
 	});
 
+	it("fixes gates in another checkout, against this history", () => {
+		const site = mkdtempSync(join(tmpdir(), "docs-gates-site-files-"));
+		mkdirSync(join(site, BLOG));
+		writeFileSync(join(site, BLOG, "news.mdx"), `---\nsince: "${feature}"\n---\n\nNews.`);
+		const { fixed } = fixGates([BLOG], repo, site);
+		assert.deepEqual(
+			fixed.map((g) => g.file),
+			["blog/news.mdx"],
+		);
+		assert.equal(
+			readFileSync(join(site, BLOG, "news.mdx"), "utf8"),
+			`---\nsince: "${rebased}"\n---\n\nNews.`,
+		);
+	});
+
 	it("covers a page that waits for a release, named as one", () => {
 		const head = git(repo, "rev-parse", "HEAD");
 		const push = `refs/heads/main ${head} refs/heads/main ${"0".repeat(40)}\n`;
@@ -479,5 +512,44 @@ describe("after a rebase", () => {
 			["pages/policy.astro"],
 		);
 		assert.equal(readFileSync(join(repo, PAGES, "policy.astro"), "utf8"), page(rebased));
+	});
+});
+
+describe("the marketing pages' repository", () => {
+	let app: string;
+	let site: string;
+	let published: string;
+	let local: string;
+	const push = () =>
+		`refs/heads/main ${git(site, "rev-parse", "HEAD")} refs/heads/main ${"0".repeat(40)}\n`;
+
+	before(() => {
+		app = mkdtempSync(join(tmpdir(), "docs-gates-app-"));
+		git(app, "init", "-q", "-b", "main");
+		writeFileSync(join(app, "app"), "1");
+		git(app, "add", "app");
+		git(app, "commit", "-q", "-m", "feat: pushed");
+		published = git(app, "rev-parse", "--short=8", "HEAD");
+		git(app, "update-ref", "refs/remotes/origin/main", "HEAD");
+		writeFileSync(join(app, "app"), "2");
+		git(app, "commit", "-q", "-am", "feat: not pushed yet");
+		local = git(app, "rev-parse", "--short=8", "HEAD");
+		site = mkdtempSync(join(tmpdir(), "docs-gates-site-"));
+		git(site, "init", "-q", "-b", "main");
+		mkdirSync(join(site, "blog"));
+		writeFileSync(join(site, "blog", "a.mdx"), `<Since commit="${published}">out</Since>`);
+		git(site, "add", "blog");
+		git(site, "commit", "-q", "-m", "a post");
+	});
+
+	it("lets a push through whose gates name commits on bramble-sh/bramble's main", () => {
+		assert.equal(sitePrePush(push(), site, ["blog"], app), 0);
+	});
+
+	it("refuses one that waits for a commit main doesn't have yet", () => {
+		writeFileSync(join(site, "blog", "b.mdx"), `<Since commit="${local}">soon</Since>`);
+		git(site, "add", "blog");
+		git(site, "commit", "-q", "-m", "another post");
+		assert.equal(sitePrePush(push(), site, ["blog"], app), 1);
 	});
 });

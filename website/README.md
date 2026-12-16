@@ -1,7 +1,12 @@
 # Bramble website
 
-The marketing site for [bramble.sh](https://bramble.sh): an [Astro](https://astro.build)
-static site styled with [Starwind UI](https://starwind.dev) (Astro + Tailwind v4).
+The app side of [bramble.sh](https://bramble.sh): the help center, the account page, the legal and
+transparency pages, and everything the apps call. An [Astro](https://astro.build) static site
+styled with [Starwind UI](https://starwind.dev) (Astro + Tailwind v4).
+
+The marketing pages (home, `/mailbox`, `/donate`, `/ethos` and the blog) are built from the private
+repository bramble-sh/website. A router Worker on bramble.sh (`services/site-router`) sends each
+path to one of the two, so every URL stays where it was. Why, and how: docs/website-split.md.
 
 It uses the exact same design tokens as the browser extension and mobile apps,
 imported from the shared [`@vault/theme`](../packages/theme) package, so the site
@@ -11,12 +16,14 @@ is visually identical to the product.
 
 `?ff=name` on any page turns a flag on for that browser tab, so a feature can be tried on the live
 site with nobody else seeing it. `?ff=a,b` sets several, and `?ff=` clears them. The tab keeps them
-until it closes, which is what carries a tester through Stripe and back.
+until it closes, which is what carries a tester through Stripe and back. A name this site doesn't
+know is kept too, because the marketing pages are built from another repository with their own
+list (docs/website-split.md).
 
 The names are in `src/flags.ts`, separate from `packages/core/src/flags.ts`, which is baked into the
 apps. `flag="name"` on a page's `Layout` hides that page: without the flag a visitor lands on the home
 page, as they do for any unknown URL, and it asks not to be indexed. `data-ff="name"` on an element
-hides just that part of a page (the account page's Bitcoin and Monero buttons, behind `crypto`), and
+hides just that part of a page, and
 `data-ff-not="name"` on the part it replaces hides that one while the flag is on. To launch, remove
 the prop or attribute, the part marked `data-ff-not`, and the name.
 
@@ -29,14 +36,12 @@ Nothing secret goes behind a flag.
 
 ## Pages
 
-- `/`: landing page (`src/pages/index.astro`)
 - `/privacy`: privacy policy (`src/pages/privacy.astro`)
 - `/support`: support / FAQ (`src/pages/support.astro`)
 - `/audit`: the security audit fundraiser (`src/pages/audit.astro`); the
   amounts at the top of the file are updated by hand
-- `/mailbox`: the mailbox's pitch and price (`src/pages/mailbox.astro`, its drawings in
-  `src/components/mailbox/`); the months and price come from `src/scripts/account/pricing.ts`,
-  which the account page uses too
+- `/account`: buying and managing mailbox time (`src/pages/account/`); the months and price come
+  from `packages/site/src/pricing.ts`, which the marketing pages' `/mailbox` uses too
 - `/docs`: help articles and search (`src/pages/docs/`, articles in `src/content/docs/`)
 - `/transparency`: the latest result of each public check (`src/pages/transparency.astro`), read
   from `/api/checks` (`functions/api/checks.ts`): the daily rebuilds and Sigsum monitor
@@ -105,11 +110,11 @@ next to the old, and name the commit the change landed in:
   each app's part on its own target.
 - A whole new article: `since: "<commit>"` in the frontmatter (and `sinceOn` for `on`) instead of
   `draft: true`. Quote the hash: YAML reads some as numbers.
-- A blog post with `draft: true` shows in `pnpm dev` only.
-- A blog post about a change takes the same `since` and `sinceOn`. It shows in `astro dev` only
-  until the release, then publishes dated by that release.
+- The blog and the marketing pages gate text the same way, naming this repository's commits (their
+  build reads its tags from the checkout next to them).
 - A component in `src/components/` or a page in `src/pages/` can wrap markup in `<Since>` and
-  `<Until>` too, as the download box does for an install a release hasn't published yet.
+  `<Until>` too, as the marketing pages' download box does for an install a release hasn't
+  published yet.
   `pnpm docs:gates` reads those files as text, so don't write a gate's tag name in a comment there.
 - The privacy policy gates its text the same way. Its description goes through `resolveGates`, and
   its effective date moves to the release that switches a gate (`changedOn`), so the policy is
@@ -117,7 +122,8 @@ next to the old, and name the commit the change landed in:
 
 Released means a release tag (`1.41.0-chromium`, `0.20.0-desktop`, `1.27.0-build...-ios`)
 contains the commit, so there is no list to keep. Every finished release workflow redeploys the
-site, which is when the text switches, and the article's "Updated" date moves to that release.
+site, and that deploy starts the marketing pages' too, which is when the text switches, and the
+article's "Updated" date moves to that release.
 A tag marks what we sent: Chrome Web Store, Firefox and App Store review can hold an update back
 for days, and an iOS tag is a TestFlight upload, so the text can switch before every user has
 the update.
@@ -127,7 +133,10 @@ fails on a shallow clone or a commit the history doesn't have. A rebase before p
 every unpushed commit a new hash, so the pre-push hook (`.githooks/pre-push`) refuses a push whose
 gates name a commit it doesn't contain, and `pnpm docs:gates --fix` points them at the rewritten
 commits (a rebase keeps each commit's subject and author date). `pnpm docs:gates` lists every gate
-and where it stands, and the deploy prints the same list in its job summary. Once one has shipped
+and where it stands, and the deploy prints the same list in its job summary. With the marketing
+pages' repository checked out next to this one (`../bramble-website`), both commands cover its
+gates too, and its own pre-push hook refuses text that waits for a commit this repository's
+`origin/main` doesn't have yet. Once one has shipped
 everywhere, unwrap it: keep the `Since` text, delete the `Until` and `Rollout`.
 
 Numbered lists render as steps. Search runs in the browser over `/docs/search.json`, built from
@@ -145,12 +154,17 @@ pnpm --filter @vault/website typecheck
 
 ## Theming
 
-`src/styles/starwind.css` imports `@vault/theme/theme.css` (the source of truth
+The layout, header, footer, Starwind components, styles and release gates live in
+`packages/site`, imported as `@site/...`, because the marketing pages are built from another
+repository and use them too (docs/website-split.md). A page's own `src/flags.ts` stays here: the
+shared Layout imports `@/flags`, which each site provides.
+
+`packages/site/src/styles/starwind.css` imports `@vault/theme/theme.css` (the source of truth
 for colors, radius, and dark mode) and adds a small bridge for the extra tokens
 Starwind components reference (`--outline`, `--error`, `--primary-accent`, ...).
 Change a color in `@vault/theme` and it changes here and in the extension at once.
 
-Starwind components under `src/components/starwind/` are vendored source; add or
+Starwind components under `packages/site/src/components/starwind/` are vendored source; add or
 update them with `pnpm dlx starwind@latest add <name>`. They are excluded from
 Biome so `starwind update` stays clean.
 
@@ -186,11 +200,13 @@ project name (`bramble-website`) and the `dist` output dir.
    - `CLOUDFLARE_API_TOKEN` - the token from step 2
    - `CLOUDFLARE_ACCOUNT_ID` - the ID from step 3
 
-5. **Custom domain.** Add `bramble.sh` under the Pages project's **Custom domains**
-   tab and point its DNS at the project.
+5. **No custom domain.** Since 2026-12-16 `bramble.sh` and `www.bramble.sh` belong to the router
+   Worker (`services/site-router`), which reaches this project at
+   `bramble-website-chc.pages.dev`.
 
-After that, every push to `main` touching `website/**` (or `packages/theme/**`)
-builds and deploys; you can also run it from the Actions tab (workflow_dispatch).
+After that, every push to `main` touching `website/**`, `packages/site/**` or `packages/theme/**`
+builds and deploys, and so does every finished release; you can also run it from the Actions tab
+(workflow_dispatch). Each run then starts the marketing pages' deploy in bramble-sh/website.
 
 ### Manual deploy
 

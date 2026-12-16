@@ -27,10 +27,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ARG NODE_VERSION=24.21.0
 ARG NODE_SHA256=fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6
+# Node 24 ships a corepack too old for pnpm 12.
+ARG COREPACK_VERSION=0.37.0
 RUN curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
     && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner \
     && rm /tmp/node.tar.xz \
+    && npm install -g corepack@${COREPACK_VERSION} \
     && corepack enable
 
 ARG WASM_PACK_VERSION=0.13.1

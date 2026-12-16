@@ -12,6 +12,11 @@ Because it speaks the Nostr subset, the extension can point at this relay, your
 own self-hosted copy, or any public Nostr relay. The app defaults to the hosted
 relay; both the signaling and ICE endpoints are configurable in Settings.
 
+Licensed AGPL-3.0-only (see [cf-worker/LICENSE](cf-worker/LICENSE) and
+[node/LICENSE](node/LICENSE)), like every server in `services/`: anyone who runs a
+modified relay for others must offer them its source. Code others contributed while
+it was GPL-3.0-only stays under that license; GPLv3 section 13 lets the two combine.
+
 ## Run locally (node)
 
 The `ws`-based node version, for development and self-hosting:

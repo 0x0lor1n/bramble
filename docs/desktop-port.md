@@ -625,7 +625,7 @@ http://ipc.localhost`, which blocks the relay WebSocket and the ICE-servers fetc
 the blocked `new WebSocket` as `SecurityError: The operation is insecure.`, which reads like a
 transport-security problem rather than a policy one, and the ICE fetch fails quietly into "direct
 (host) only". Neither appears in `pnpm dev:desktop`, because `devCsp` permits localhost, so this
-is a release-only failure. `https:` and `wss:` are now allowed.
+is a release-only failure. `https:`, `http:`, `wss:` and `ws:` are now allowed.
 
 That is broader than pinning the relay host, and deliberately: the relay is user-configurable
 under Advanced, and a CSP is fixed at build time, so a pinned host would break any custom relay
@@ -1035,7 +1035,7 @@ exact file the updater fetches, which means it cannot be a download that does no
 release is cut from Linux there is no `linux-x86_64` entry, and the box offers the release page
 instead. The `.dmg` is the one URL built by hand, because the manifest names the `.app.tar.gz` and
 never the disk image; `scripts/release.ts` fails the release if the build produced a different
-filename. See `website/src/downloads.ts`.
+filename. See `packages/site/src/downloads.ts`.
 
 ### Windows
 

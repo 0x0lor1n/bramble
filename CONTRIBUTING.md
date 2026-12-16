@@ -26,9 +26,12 @@ Pinned toolchain versions, all enforced in CI:
 | Tool | Version | Source of truth |
 |------|---------|-----------------|
 | Node | 24 | `.github/workflows/ci.yml` |
-| pnpm | 10.33.0 | `packageManager` in `package.json` |
+| pnpm | 12.29.0 | `packageManager` in `package.json` |
 | Rust | 1.95.0, with `rustfmt`, `clippy`, `wasm32-unknown-unknown` | `rust-toolchain.toml` |
 | wasm-pack | 0.13.1 | `.github/workflows/ci.yml` |
+
+A pnpm older than 10.34.5 can't switch to pnpm 12 by itself: install pnpm 12
+([pnpm.io/installation](https://pnpm.io/installation)) or corepack 0.37.0 or newer.
 
 ```sh
 pnpm install          # also installs the git hooks (core.hooksPath .githooks)
@@ -39,6 +42,9 @@ pnpm run dev          # Chromium + Firefox extension and the website, together
 Individual dev targets: `pnpm run dev:chrome`, `pnpm run dev:firefox`,
 `pnpm run dev:website`, `pnpm run mobile:dev`. The iOS and Android apps
 additionally need Xcode or Android Studio; the browser extension does not.
+Dev builds start with every feature flag on (`packages/core/src/dev-flags.ts`), so work behind
+a flag is there to try; the flags panel (Ctrl+Shift+Alt+F, Cmd+Shift+Option+F on a Mac) turns
+one off. Release and e2e builds keep `packages/core/src/flags.json`.
 
 To try a built extension: `pnpm run:chromium` (Playwright's Chromium, loading
 `dist-chromium`, in a fresh profile thrown away when the browser closes) and
@@ -188,8 +194,8 @@ contribution is licensed under the GPLv3 with that permission. See
 
 [CLA.md](CLA.md) is the one-page agreement that records this. It is not a
 copyright assignment: you keep your copyright, and it gives nobody the right to
-relicense your work on other terms. `services/mailbox` is AGPLv3 and outside the
-permission, so a contribution there is AGPLv3 only.
+relicense your work on other terms. The servers in `services/` are AGPLv3 and
+outside the permission, so a contribution there is AGPLv3 only.
 
 To sign, open your pull request and post the comment the bot asks for:
 
