@@ -23,9 +23,8 @@ puts the login back at risk.
 - A warning that wasn't there when the risk was accepted still shows. A weak PIN
   accepted before breach checks were on is at risk again once the check finds
   it in a breach.
-- Easy to undo, and the accepted logins stay findable.
-- Many at once: select the logins at risk and accept them in one go, and undo
-  the same way.
+- Easy to undo, on the login itself.
+- Many at once: select the logins at risk and accept them in one go.
 - Syncs with the login, like everything else on it.
 
 ## Non-goals
@@ -33,8 +32,10 @@ puts the login back at risk.
 - Name patterns or a regex that pre-accepts logins (#314's second idea).
   Selecting and accepting covers a batch of PINs without a rule running behind
   anyone's back.
-- The full health dashboard (#378). That work should read the same helper, so
-  it can show accepted logins as their own group.
+- A list of accepted logins, and undoing in bulk. An accepted row looks like
+  any other, so nothing in the vault list would tell someone which ones used to
+  be at risk. That list belongs to the health dashboard in #378 (see "Accepted
+  logins" below).
 
 ## Anti-goals
 
@@ -106,7 +107,7 @@ A small pure module, `packages/core/src/vault/risk-acceptance.ts`, owns it:
 Otherwise health is the worst open warning, as today. `isAtRisk` keeps its
 meaning (not strong, not accepted), so the status bar, the Overview and the
 `atRisk` filter need no change of their own. `riskOf` returns no badge for
-`"accepted"`. `HEALTH_FILTERS` gains `"accepted"` and `VaultHome` lets it through.
+`"accepted"`.
 
 ### One login
 
@@ -148,10 +149,9 @@ Checked for breaches 3 days ago                       (muted)
 
 ### Many logins
 
-Two entries in the selection's **Actions** menu, registered in
-`app/bulk-actions` the way **Archive** and **Restore** are: **Accept risk** and
-**Warn me again**, after the tag actions and before Move to vault. The usual
-path is **3 at risk** in the status bar, **Select items**, **Select all**,
+One entry in the selection's **Actions** menu, **Accept risk**, registered in
+`app/bulk-actions` like the others, after the tag actions and before Move to
+vault. The usual path is **3 at risk** in the status bar, **Select items**, **Select all**,
 **Actions**, **Accept risk**.
 
 ```
@@ -160,7 +160,6 @@ path is **3 at risk** in the status bar, **Select items**, **Select all**,
                                                  Add tag
                                                  Remove tag
                                                  Accept risk
-                                                 Warn me again
                                                  Move to vault
                                                  Archive
                                                  Restore
@@ -176,38 +175,35 @@ path is **3 at risk** in the status bar, **Select items**, **Select all**,
 └──────────────────────────────────────┘
 ```
 
-- Both go through a confirm dialog. The registry requires that of every bulk
-  action, and it's right here: one tap shouldn't silence a whole vault's
-  warnings. The single-login button stays one click.
+- It goes through a confirm dialog. The registry requires that of every bulk
+  action, and it matters more here with no bulk undo: one tap shouldn't silence
+  a whole vault's warnings. The single-login button stays one click.
 - Each login gets its own warnings and its own password's fingerprint, exactly
   as if its own button had been used. The count in the title is only the logins
   that change, the way Archive counts only what it moves: strong logins, logins
   not scored yet, logins already fully accepted and other entry types are left
   alone.
-- **Accept risk** greys out when no selected login has an open warning; **Warn
-  me again** greys out when none is accepted.
+- It greys out when no selected login has an open warning.
 - A selection can include logins the current filter hides. The selection bar
   already says "# hidden by the current filter", so the dialog doesn't repeat it.
 - Plumbing: an action's `isEnabled` sees only raw entries today, and an entry
   alone can't say whether it's reused (that needs the whole vault) or weak
   (that needs the async score). `BulkActionContext` gains a lookup from the
   list's items (`VaultHomeRoute` already builds health for every entry,
-  filtered or not), and `isEnabled` receives the context. The dialogs use the
+  filtered or not), and `isEnabled` receives the context. The dialog uses the
   same lookup.
 
-### Finding accepted logins
+### Accepted logins
 
-While the list shows the logins at risk, the status bar adds a link when there
-are any:
+Accepted rows carry no badge, and the vault list gets no filter or link for
+them. Each login says it was accepted in its own detail view, and **Warn me
+again** lives there only.
 
-```
-● 3 at risk   Show all items   2 accepted                ● Synced 2 min ago
-```
-
-**2 accepted** narrows the list to them (`health=accepted`); from there **Show
-all items** goes back as it does today. With every risk accepted, the at-risk
-list's empty state "No logins at risk." keeps that link too, so the accepted
-ones are never out of reach. Accepted rows carry no badge.
+The list of accepted logins is for the health dashboard in #378. It reads the
+same helper: `"accepted"` health says which logins, `riskAccepted.kinds` what
+was accepted and `riskAccepted.at` when. A row there can open the login, where
+**Warn me again** is. Until #378 lands, the only way to find an accepted login
+is to open it.
 
 ### Writes, sync and files
 
@@ -235,29 +231,28 @@ ones are never out of reach. Accepted rows carry no badge.
 ### UI strings
 
 New: **Accept risk**, **Risk accepted**, **Warn me again**, **In a known data
-breach**, **{count} accepted**, and for the dialogs **Accept risk for #
-logins?** / **They no longer count as at risk.** and **Warn again about #
-logins?** / **They count as at risk again.** (plurals). Shown to the user
-before translating, then the usual extract, translate, compile.
+breach**, and for the bulk dialog **Accept risk for # logins?** (plural) and
+**They no longer count as at risk.** Shown to the user before translating, then
+the usual extract, translate, compile.
 
 ### Help
 
 `website/src/content/docs/what-you-can-store.mdx`, **Password warnings** gains a
-paragraph gated on the commit: what Accept risk does, that a new password or a
-new warning brings the login back, Warn me again, doing either for many logins
-from **Select items**, and the **N accepted** link.
+paragraph gated on the commit: what Accept risk does, accepting many at once
+from **Select items**, that a new password or a new warning brings the login
+back, and **Warn me again** on the login.
 
 ### Tests
 
 - Unit: `risk-acceptance.ts` (fingerprint mismatch voids it; a new kind is open;
   all accepted is `"accepted"`; no field is today's behaviour),
-  `list-item.ts` health, and both bulk actions' `isEnabled` on mixed
+  `list-item.ts` health, and the bulk action's `isEnabled` on mixed
   selections.
 - e2e: extend `e2e/extension/password-health.spec.ts`: a weak login, Accept
   risk, the count drops and the badge goes; Warn me again brings it back;
   change the password and it's at risk again. In bulk: at-risk filter, Select
-  all, Accept risk, the dialog's count, **N at risk** gone and **N accepted**
-  there; then Warn me again on the accepted list.
+  all, Accept risk, the dialog's count, **N at risk** gone, and one of them
+  opened shows Risk accepted.
 
 ## Calls I made
 
@@ -267,8 +262,6 @@ from **Select items**, and the **N accepted** link.
 - Per login, not per reused group.
 - The login's detail view and the selection's Actions menu; no row-menu
   shortcut.
-- Bulk **Warn me again** as well as bulk Accept risk, like Archive and Restore,
-  so a bulk accept by mistake takes one bulk step to undo.
 - No feature flag: it's small, opt-in per login, and one click to undo.
 
 ## Left to the builder
