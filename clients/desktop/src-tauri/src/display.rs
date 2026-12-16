@@ -1,8 +1,8 @@
 //! The OS text size, which Settings' Text size follows under "System"; see
 //! docs/display-accessibility.md. Windows has one (Accessibility, Text size: 100% to 225%), and so
 //! does GNOME (Large Text, the `text-scaling-factor` setting), read through the desktop portal
-//! once at setup. Nothing on macOS reaches an app, so it is always 1 there. The page asks once with the command,
-//! then listens for the event.
+//! once at setup. Nothing on macOS reaches an app, so it is always 1 there. The page asks once
+//! with the command, then listens for the event.
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
@@ -106,7 +106,7 @@ mod platform {
     use std::sync::atomic::{AtomicU64, Ordering};
 
     use gio::{
-        glib::{Variant, VariantTy},
+        glib::{error::ErrorDomain, Error, Quark, Variant, VariantTy},
         prelude::*,
         BusType, Cancellable, DBusCallFlags, DBusConnection, DBusSignalFlags,
     };
@@ -130,7 +130,7 @@ mod platform {
     }
 
     pub(super) fn read(bus: &DBusConnection) -> Option<f64> {
-        let call = |method| {
+        read_with(|method| {
             bus.call_sync(
                 Some(PORTAL),
                 PATH,
@@ -139,12 +139,40 @@ mod platform {
                 Some(&(NAMESPACE, KEY).to_variant()),
                 Some(VariantTy::new("(v)").unwrap()),
                 DBusCallFlags::NONE,
-                5000,
+                // Runs during setup: a portal that does not answer must not hold the window.
+                1000,
                 Cancellable::NONE,
             )
-        };
-        let reply = call("ReadOne").or_else(|_| call("Read")).ok()?;
+        })
+    }
+
+    pub(super) fn read_with(
+        mut call: impl FnMut(&'static str) -> Result<Variant, Error>,
+    ) -> Option<f64> {
+        let reply = match call("ReadOne") {
+            Err(e) if e.matches(UnknownMethod) => call("Read"),
+            reply => reply,
+        }
+        .ok()?;
         number(&reply.try_child_value(0)?)
+    }
+
+    /// The domain GDBus maps `org.freedesktop.DBus.Error.UnknownMethod` into; gio 0.18 binds none.
+    #[derive(Clone, Copy)]
+    pub(super) struct UnknownMethod;
+
+    impl ErrorDomain for UnknownMethod {
+        fn domain() -> Quark {
+            Quark::from_str("g-dbus-error-quark")
+        }
+
+        fn code(self) -> i32 {
+            gio::ffi::G_DBUS_ERROR_UNKNOWN_METHOD
+        }
+
+        fn from(code: i32) -> Option<Self> {
+            (code == Self.code()).then_some(Self)
+        }
     }
 
     pub fn text_scale() -> f64 {
@@ -215,6 +243,56 @@ mod tests {
         assert!(!file.exists());
         // Already System: nothing to remove, and nothing wrong.
         write_text_size(dir.path(), None).unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn falls_back_to_read_only_when_read_one_is_unknown() {
+        use gio::{
+            glib::{self, ToVariant},
+            IOErrorEnum,
+        };
+        use platform::UnknownMethod;
+        use std::cell::RefCell;
+        let run = |read_one: glib::Error| {
+            let asked = RefCell::new(vec![]);
+            let mut first = Some(read_one);
+            let scale = platform::read_with(|method| {
+                asked.borrow_mut().push(method);
+                match first.take() {
+                    Some(e) => Err(e),
+                    None => Ok((1.5.to_variant(),).to_variant()),
+                }
+            });
+            (asked.into_inner(), scale)
+        };
+        let unknown = glib::Error::new(UnknownMethod, "no ReadOne");
+        assert_eq!(run(unknown), (vec!["ReadOne", "Read"], Some(1.5)));
+        let slow = glib::Error::new(IOErrorEnum::TimedOut, "slow portal");
+        assert_eq!(run(slow), (vec!["ReadOne"], None));
+    }
+
+    /// Desk test: the session's portal reports a missing method in the domain the fallback checks.
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore]
+    fn the_portal_names_a_missing_method_unknown() {
+        use gio::{glib::VariantTy, BusType, Cancellable, DBusCallFlags};
+        let bus = gio::bus_get_sync(BusType::Session, Cancellable::NONE).unwrap();
+        let err = bus
+            .call_sync(
+                Some("org.freedesktop.portal.Desktop"),
+                "/org/freedesktop/portal/desktop",
+                "org.freedesktop.portal.Settings",
+                "ReadNothing",
+                None,
+                Some(VariantTy::new("(v)").unwrap()),
+                DBusCallFlags::NONE,
+                1000,
+                Cancellable::NONE,
+            )
+            .unwrap_err();
+        assert!(err.matches(platform::UnknownMethod), "{err}");
     }
 
     #[cfg(target_os = "linux")]
