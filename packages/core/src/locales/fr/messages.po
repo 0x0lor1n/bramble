@@ -6618,7 +6618,7 @@ msgstr "Le coffre de l’ordinateur de bureau possède son propre fournisseur d�
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
-msgstr "La clé reste en mémoire tant que le coffre est verrouillé. Après un redémarrage, utilisez votre mot de passe maître."
+msgstr "La clé reste en mémoire tant que le coffre est verrouillé. Après un redémarrage, utilisez votre mot de passe principal."
 
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx

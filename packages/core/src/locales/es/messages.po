@@ -6618,7 +6618,7 @@ msgstr "La caja fuerte de la aplicación de escritorio tiene su propio proveedor
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
-msgstr "La clave permanece en memoria mientras la caja fuerte está bloqueada. Tras reiniciar, usa tu contraseña maestra."
+msgstr "La clave permanece en memoria mientras la caja fuerte está bloqueada. Tras reiniciar, use su contraseña maestra."
 
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx
@@ -7486,7 +7486,7 @@ msgstr "Desbloquear con Face ID"
 
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Unlock with fingerprint"
-msgstr "Desbloquear con huella digital"
+msgstr "Desbloquear con huella dactilar"
 
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Unlock with master password"

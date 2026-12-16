@@ -6618,7 +6618,7 @@ msgstr "Il vault del desktop dispone di un proprio provider di alias email, pert
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
-msgstr "La chiave resta in memoria mentre la cassaforte è bloccata. Dopo un riavvio, usa la tua password principale."
+msgstr "La chiave resta in memoria mentre la cassaforte è bloccata. Dopo un riavvio, usi la sua password principale."
 
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx

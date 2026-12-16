@@ -3082,7 +3082,7 @@ msgstr "Fingerabdruck"
 
 #: packages/core/src/app/screens/Auth/Auth.tsx
 msgid "Fingerprint not recognised. Try again."
-msgstr "Fingerabdruck nicht erkannt. Erneut versuchen."
+msgstr "Fingerabdruck nicht erkannt. Versuchen Sie es erneut."
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Fire"
@@ -6618,7 +6618,7 @@ msgstr "Der Desktop-Tresor verfügt über einen eigenen E-Mail-Alias-Anbieter; d
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
-msgstr "Der Schlüssel bleibt im Arbeitsspeicher, solange der Tresor gesperrt ist. Nach einem Neustart brauchst du dein Master-Passwort."
+msgstr "Der Schlüssel bleibt im Arbeitsspeicher, solange der Tresor gesperrt ist. Verwenden Sie nach einem Neustart Ihr Master-Passwort."
 
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx

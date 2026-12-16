@@ -6618,7 +6618,7 @@ msgstr "O cofre do desktop tem seu próprio provedor de alias de e-mail, portant
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "The key stays in memory while the vault is locked. After a restart, use your master password."
-msgstr "A chave fica na memória enquanto o cofre está bloqueado. Depois de reiniciar, use sua Senha Mestra."
+msgstr "A chave fica na memória enquanto o cofre está bloqueado. Depois de reiniciar, use sua senha mestra."
 
 #: packages/core/src/app/screens/Settings/components/MailboxAccount.tsx
 #: packages/core/src/app/screens/Settings/sync/mailbox-status.tsx
