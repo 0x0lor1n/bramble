@@ -50,7 +50,7 @@ not depended on Node's minor version.
 F-Droid's scanner runs after `prebuild` and before `build`. A reviewer asked that nothing be built
 in `prebuild`, so `prebuild` only installs npm packages and `build` compiles everything, and the
 scanner sees the source and the packages, never our own output. Every `scanignore` and `scandelete`
-path must exist when the scan runs, and every `scanignore` must match something, or the scan fails.
+path must cover at least one file the scanner flags when it runs, or the scan fails.
 
 - `scanignore`: `node_modules/.pnpm`, where npm packages keep their prebuilt binaries.
 - `scandelete`: the test fixtures (zips and one `.bin`) that never reach the app, and the
@@ -100,8 +100,12 @@ failed" when they differ.
 
 Checked 2026-12-15 on 0.40.0, the first release signed with `--alignment-preserved`: the scanner
 passed, and `fdroid build` reported "compared built binary to supplied reference binary
-successfully" with our signer. Before that, 0.39.1 matched byte for byte only once padded the way
+successfully" with our signer. Checked again 2026-12-16 after moving the build from `prebuild` to
+`build`, with the same result. Before that, 0.39.1 matched byte for byte only once padded the way
 `apksigner` padded it.
+
+Under emulation `cargo install` can hang with finished `rustc` processes never reaped (zombies, no
+CPU). That's the emulator, not the recipe: stop the container and run it again.
 
 ## Things a reviewer may still ask about
 
