@@ -101,7 +101,7 @@ msgstr "{0, plural, one {# élément dans cette sauvegarde ne peut pas être lu,
 #. placeholder {0}: decisions.length
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
-msgstr ""
+msgstr "{0, plural, one {Accepter le risque pour # identifiant ?} other {Accepter le risque pour # identifiants ?}}"
 
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -681,11 +681,11 @@ msgstr "À propos"
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Accept risk"
-msgstr ""
+msgstr "Accepter le risque"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "Accepting…"
-msgstr ""
+msgstr "Acceptation…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3523,7 +3523,7 @@ msgstr "Importation en cours..."
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "In a known data breach"
-msgstr ""
+msgstr "Dans une fuite de données connue"
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
@@ -5561,7 +5561,7 @@ msgstr "Examinez ce que nous avons trouvé dans l'exportation {0}"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Risk accepted"
-msgstr ""
+msgstr "Risque accepté"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -6932,7 +6932,7 @@ msgstr "Ils correspondent, approuver"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "They no longer count as at risk."
-msgstr ""
+msgstr "Ils ne sont plus considérés comme à risque."
 
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
@@ -8101,7 +8101,7 @@ msgstr "En attente de votre clé..."
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Warn me again"
-msgstr ""
+msgstr "M’avertir à nouveau"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

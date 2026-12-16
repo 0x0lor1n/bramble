@@ -101,7 +101,7 @@ msgstr "{0, plural, one {# item neste backup não pode ser lido, então é deixa
 #. placeholder {0}: decisions.length
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
-msgstr ""
+msgstr "{0, plural, one {Aceitar risco para # login?} other {Aceitar risco para # logins?}}"
 
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -681,11 +681,11 @@ msgstr "Sobre"
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Accept risk"
-msgstr ""
+msgstr "Aceitar risco"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "Accepting…"
-msgstr ""
+msgstr "Aceitando…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3523,7 +3523,7 @@ msgstr "Importando..."
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "In a known data breach"
-msgstr ""
+msgstr "Em uma violação de dados conhecida"
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
@@ -5561,7 +5561,7 @@ msgstr "Revise o que encontramos na exportação de {0}"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Risk accepted"
-msgstr ""
+msgstr "Risco aceito"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -6932,7 +6932,7 @@ msgstr "Correspondem: aprovar"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "They no longer count as at risk."
-msgstr ""
+msgstr "Eles não são mais considerados em risco."
 
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
@@ -8101,7 +8101,7 @@ msgstr "Aguardando sua chave…"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Warn me again"
-msgstr ""
+msgstr "Avisar-me novamente"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

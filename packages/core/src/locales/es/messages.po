@@ -101,7 +101,7 @@ msgstr "{0, plural, one {# elemento de esta copia de seguridad no se puede leer,
 #. placeholder {0}: decisions.length
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
-msgstr ""
+msgstr "{0, plural, one {¿Aceptar el riesgo para # inicio de sesión?} other {¿Aceptar el riesgo para # inicios de sesión?}}"
 
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -681,11 +681,11 @@ msgstr "Acerca de"
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Accept risk"
-msgstr ""
+msgstr "Aceptar el riesgo"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "Accepting…"
-msgstr ""
+msgstr "Aceptando…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3523,7 +3523,7 @@ msgstr "Importando..."
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "In a known data breach"
-msgstr ""
+msgstr "En una filtración de datos conocida"
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
@@ -5561,7 +5561,7 @@ msgstr "Revise lo que encontramos en la exportación de {0}"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Risk accepted"
-msgstr ""
+msgstr "Riesgo aceptado"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -6932,7 +6932,7 @@ msgstr "Coinciden, aprobar"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "They no longer count as at risk."
-msgstr ""
+msgstr "Ya no se consideran en riesgo."
 
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
@@ -8101,7 +8101,7 @@ msgstr "Esperando su clave…"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Warn me again"
-msgstr ""
+msgstr "Volver a avisarme"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

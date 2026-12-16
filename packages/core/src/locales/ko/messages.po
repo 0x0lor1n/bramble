@@ -91,7 +91,7 @@ msgstr "{0, plural, one {이 백업의 항목 #개를 읽을 수 없어 제외�
 #. placeholder {0}: decisions.length
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
-msgstr ""
+msgstr "{0, plural, one {로그인 #개에 대한 위험을 수락하시겠습니까?} other {로그인 #개에 대한 위험을 수락하시겠습니까?}}"
 
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -602,11 +602,11 @@ msgstr "정보"
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Accept risk"
-msgstr ""
+msgstr "위험 수락"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "Accepting…"
-msgstr ""
+msgstr "수락 중…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3347,7 +3347,7 @@ msgstr "가져오는 중…"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "In a known data breach"
-msgstr ""
+msgstr "알려진 데이터 유출에 포함됨"
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
@@ -5260,7 +5260,7 @@ msgstr "{0} 내보내기에서 발견한 내용을 검토하세요."
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Risk accepted"
-msgstr ""
+msgstr "위험 수락됨"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -6583,7 +6583,7 @@ msgstr "일치함, 승인"
 
 #: packages/core/src/app/bulk-actions/accept-risk.tsx
 msgid "They no longer count as at risk."
-msgstr ""
+msgstr "더 이상 위험 상태로 간주되지 않습니다."
 
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
@@ -7675,7 +7675,7 @@ msgstr "키 대기 중…"
 
 #: packages/core/src/app/entry-modes/login.tsx
 msgid "Warn me again"
-msgstr ""
+msgstr "다시 경고"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx
