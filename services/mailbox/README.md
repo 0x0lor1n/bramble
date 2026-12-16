@@ -5,8 +5,9 @@ changes and files only until every device in the group has them, then deletes th
 is [../../docs/mailbox-service.md](../../docs/mailbox-service.md); the server reads nothing it
 stores, and every request is signed by a device in the group.
 
-Licensed AGPL-3.0-only (see [LICENSE](LICENSE)), unlike the rest of the repository
-(GPL-3.0-only): anyone who runs a modified mailbox for others must offer them its source.
+Licensed AGPL-3.0-only (see [LICENSE](LICENSE)), like every server in `services/` and unlike the
+rest of the repository (GPL-3.0-only): anyone who runs a modified mailbox for others must offer
+them its source.
 
 ## Run it
 

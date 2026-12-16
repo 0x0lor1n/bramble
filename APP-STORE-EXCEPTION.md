@@ -28,8 +28,8 @@ are not obliged to.
 ## Scope
 
 This permission applies to the parts of this repository licensed under the GNU GPL version 3. It
-does not apply to `services/mailbox`, which is licensed under the GNU Affero GPL version 3 and is
-never distributed through an app store.
+does not apply to the servers in `services/`, which are licensed under the GNU Affero GPL version 3
+and are never distributed through an app store.
 
 ## Granted by
 

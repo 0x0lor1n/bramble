@@ -194,8 +194,8 @@ contribution is licensed under the GPLv3 with that permission. See
 
 [CLA.md](CLA.md) is the one-page agreement that records this. It is not a
 copyright assignment: you keep your copyright, and it gives nobody the right to
-relicense your work on other terms. `services/mailbox` is AGPLv3 and outside the
-permission, so a contribution there is AGPLv3 only.
+relicense your work on other terms. The servers in `services/` are AGPLv3 and
+outside the permission, so a contribution there is AGPLv3 only.
 
 To sign, open your pull request and post the comment the bot asks for:
 

@@ -25,7 +25,7 @@ buildNpmPackage {
   meta = {
     description = "Signalling relay for Bramble device-to-device sync";
     homepage = "https://bramble.sh";
-    license = lib.licenses.gpl3Only;
+    license = lib.licenses.agpl3Only;
     mainProgram = "bramble-relay";
     platforms = lib.platforms.linux;
   };

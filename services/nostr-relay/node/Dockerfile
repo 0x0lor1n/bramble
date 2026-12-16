@@ -14,6 +14,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
+COPY LICENSE ./
 COPY --chown=node:node relay.mjs ./
 USER node
 
