@@ -47,16 +47,16 @@ not depended on Node's minor version.
 
 ## Scanner
 
-F-Droid's scanner runs after `prebuild`, so it sees what the build generated. Every `scanignore`
-and `scandelete` path must exist at that point, and every `scanignore` must match something, or
-the scan fails.
+F-Droid's scanner runs after `prebuild` and before `build`. A reviewer asked that nothing be built
+in `prebuild`, so `prebuild` only installs npm packages and `build` compiles everything, and the
+scanner sees the source and the packages, never our own output. Every `scanignore` and `scandelete`
+path must exist when the scan runs, and every `scanignore` must match something, or the scan fails.
 
-- `scanignore`: the Rust libraries and the WASM the app is built from, and `node_modules/.pnpm`,
-  where npm packages keep their prebuilt binaries.
-- `scandelete`: Cargo's `target/`, the other generated copies, and the test fixtures (zips and one
-  `.bin`) that never reach the app, and the entry-icons sources (`notion.so.png` reads as a shared
-  library). A new binary fixture anywhere in the repo, or a file whose name contains `.so.`, `.jar`
-  or `.apk`, needs adding here.
+- `scanignore`: `node_modules/.pnpm`, where npm packages keep their prebuilt binaries.
+- `scandelete`: the test fixtures (zips and one `.bin`) that never reach the app, and the
+  entry-icons sources (`notion.so.png` reads as a shared library). They're deleted before `build`
+  runs, so the build mustn't read them. A new binary fixture anywhere in the repo, or a file whose
+  name contains `.so.`, `.jar` or `.apk`, needs adding here.
 
 ## Submitting
 
