@@ -24,21 +24,22 @@ puts the login back at risk.
   accepted before breach checks were on is at risk again once the check finds
   it in a breach.
 - Easy to undo, and the accepted logins stay findable.
+- Many at once: select the logins at risk and accept them in one go, and undo
+  the same way.
 - Syncs with the login, like everything else on it.
 
 ## Non-goals
 
 - Name patterns or a regex that pre-accepts logins (#314's second idea).
-  Accepting is one click per login, and the requester said themselves weak
-  passwords don't arrive daily.
-- Accepting several logins at once from a selection.
+  Selecting and accepting covers a batch of PINs without a rule running behind
+  anyone's back.
 - The full health dashboard (#378). That work should read the same helper, so
   it can show accepted logins as their own group.
 
 ## Anti-goals
 
-- A silent global rule. Nothing may hide a login's risk unless someone looked
-  at that login.
+- A silent global rule. Nothing may hide a login's risk unless someone picked
+  that login, by opening it or selecting it.
 - An acceptance outliving the password it was given for.
 - Hiding the facts. An accepted login still says it's weak, reused or breached
   in its detail view; it just stops shouting.
@@ -107,12 +108,12 @@ meaning (not strong, not accepted), so the status bar, the Overview and the
 `atRisk` filter need no change of their own. `riskOf` returns no badge for
 `"accepted"`. `HEALTH_FILTERS` gains `"accepted"` and `VaultHome` lets it through.
 
-### Where the button is
+### One login
 
-Only in the login's detail view, under **Password**, after the warning lines.
-That's where the reasons are on screen, so accepting always follows looking
-(#373: "dismiss the warning after the inspection"). No confirmation dialog: it's
-one click to undo, and the facts stay visible.
+In the login's detail view, under **Password**, after the warning lines.
+That's where the reasons are on screen, so accepting follows looking (#373:
+"dismiss the warning after the inspection"). No confirmation dialog: it's one
+click to undo, and the facts stay visible.
 
 At risk:
 
@@ -145,6 +146,55 @@ Checked for breaches 3 days ago                       (muted)
   risk** shows again. Using it adds the new kind.
 - **Warn me again** removes the field.
 
+### Many logins
+
+Two entries in the selection's **Actions** menu, registered in
+`app/bulk-actions` the way **Archive** and **Restore** are: **Accept risk** and
+**Warn me again**, after the tag actions and before Move to vault. The usual
+path is **3 at risk** in the status bar, **Select items**, **Select all**,
+**Actions**, **Accept risk**.
+
+```
+3 selected                       Deselect all   [Actions ▾]   ✕
+                                                 Export selection
+                                                 Add tag
+                                                 Remove tag
+                                                 Accept risk
+                                                 Warn me again
+                                                 Move to vault
+                                                 Archive
+                                                 Restore
+                                                 Delete
+```
+
+```
+┌──────────────────────────────────────┐
+│ Accept risk for 3 logins?            │
+│ They no longer count as at risk.     │
+│                                      │
+│              [Cancel] [Accept risk]  │
+└──────────────────────────────────────┘
+```
+
+- Both go through a confirm dialog. The registry requires that of every bulk
+  action, and it's right here: one tap shouldn't silence a whole vault's
+  warnings. The single-login button stays one click.
+- Each login gets its own warnings and its own password's fingerprint, exactly
+  as if its own button had been used. The count in the title is only the logins
+  that change, the way Archive counts only what it moves: strong logins, logins
+  not scored yet, logins already fully accepted and other entry types are left
+  alone.
+- **Accept risk** greys out when no selected login has an open warning; **Warn
+  me again** greys out when none is accepted.
+- A selection can include logins the current filter hides. The selection bar
+  already says "# hidden by the current filter", so the dialog doesn't repeat it.
+- Plumbing: an action's `isEnabled` sees only raw entries today, and an entry
+  alone can't say whether it's reused (that needs the whole vault) or weak
+  (that needs the async score). `BulkActionContext` gains a lookup from the
+  list's items (`VaultHomeRoute` already builds health for every entry,
+  filtered or not), and `isEnabled` receives the context. The dialogs use the
+  same lookup.
+
 ### Finding accepted logins
 
 While the list shows the logins at risk, the status bar adds a link when there
@@ -161,10 +211,11 @@ ones are never out of reach. Accepted rows carry no badge.
 
 ### Writes, sync and files
 
-- **Accepting** is its own mutation beside `setBreaches`, `setTags` and
-  `setIcons` in the vault mutations, and like the breach write-back it doesn't
-  bump `updatedAt` (it isn't an edit of the login, and "Recently updated"
-  shouldn't jump).
+- **Accepting** is one mutation over a list of ids, beside `setBreaches`,
+  `setTags` and `setIcons` in the vault mutations, so a bulk accept is one vault
+  write and the detail button calls it with one id. Like the breach write-back
+  it doesn't bump `updatedAt` (it isn't an edit of the login, and "Recently
+  updated" shouldn't jump).
 - **Edits** carry the field through when the password is unchanged (editing a
   website or username keeps the acceptance) and drop it when the password
   changes. The fingerprint makes a missed path harmless, so this is hygiene, not
@@ -184,23 +235,29 @@ ones are never out of reach. Accepted rows carry no badge.
 ### UI strings
 
 New: **Accept risk**, **Risk accepted**, **Warn me again**, **In a known data
-breach**, **{count} accepted**. Shown to the user before translating, then the
-usual extract, translate, compile.
+breach**, **{count} accepted**, and for the dialogs **Accept risk for #
+logins?** / **They no longer count as at risk.** and **Warn again about #
+logins?** / **They count as at risk again.** (plurals). Shown to the user
+before translating, then the usual extract, translate, compile.
 
 ### Help
 
 `website/src/content/docs/what-you-can-store.mdx`, **Password warnings** gains a
 paragraph gated on the commit: what Accept risk does, that a new password or a
-new warning brings the login back, Warn me again, and the **N accepted** link.
+new warning brings the login back, Warn me again, doing either for many logins
+from **Select items**, and the **N accepted** link.
 
 ### Tests
 
 - Unit: `risk-acceptance.ts` (fingerprint mismatch voids it; a new kind is open;
-  all accepted is `"accepted"`; no field is today's behaviour) and
-  `list-item.ts` health.
+  all accepted is `"accepted"`; no field is today's behaviour),
+  `list-item.ts` health, and both bulk actions' `isEnabled` on mixed
+  selections.
 - e2e: extend `e2e/extension/password-health.spec.ts`: a weak login, Accept
   risk, the count drops and the badge goes; Warn me again brings it back;
-  change the password and it's at risk again.
+  change the password and it's at risk again. In bulk: at-risk filter, Select
+  all, Accept risk, the dialog's count, **N at risk** gone and **N accepted**
+  there; then Warn me again on the accepted list.
 
 ## Calls I made
 
@@ -208,7 +265,10 @@ new warning brings the login back, Warn me again, and the **N accepted** link.
 - All three warnings can be accepted, breached included: every 4-digit PIN is in
   a breach, so leaving breaches out would leave #314's main case unsolved.
 - Per login, not per reused group.
-- Detail view only; no row-menu shortcut.
+- The login's detail view and the selection's Actions menu; no row-menu
+  shortcut.
+- Bulk **Warn me again** as well as bulk Accept risk, like Archive and Restore,
+  so a bulk accept by mistake takes one bulk step to undo.
 - No feature flag: it's small, opt-in per login, and one click to undo.
 
 ## Left to the builder
