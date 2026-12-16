@@ -14,7 +14,7 @@ buildNpmPackage {
   src = "${src}/services/nostr-relay/node";
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-P5mxAnWjeETpf3CE3x2bb98cS1uSu9PmKBAxQgtSW3g=";
+  npmDepsHash = "sha256-mJlO22B9c1IxBbPjd3LBuwnhtW2va4fpTh5F3qYggqQ=";
   dontNpmBuild = true;
 
   postInstall = ''
