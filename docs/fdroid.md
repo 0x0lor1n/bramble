@@ -19,7 +19,9 @@ The recipe is [`fdroid/app.bramble.mobile.yml`](fdroid/app.bramble.mobile.yml). 
   against a rebuild ([reproducible-builds.md](reproducible-builds.md)). The recipe installs the
   same pinned tools as `docker/reproducible-android.sh`: Rust 1.95.0, cargo-ndk 4.1.2, wasm-pack
   0.13.1 (newer ones build wasm-bindgen from source and change the WASM), NDK 27.3.13750724, Node
-  24. A bump to any of them in `android-release.yml` goes in the recipe too.
+  24. A bump to any of them in `android-release.yml` goes in the recipe too. So does pnpm: the recipe
+  installs the version `packageManager` names at the built commit (10.33.0 for 0.40.0, 12.29.0
+  for later releases).
 - **Signing only adds a signature.** F-Droid moves our signature onto its build with
   `apksigcopier`, which needs every other byte of the two APKs equal. `apksigner` normally rewrites
   the zip padding as it signs, so `scripts/release.ts` signs with `--alignment-preserved`. Gradle
@@ -103,7 +105,8 @@ successfully" with our signer. Before that, 0.39.1 matched byte for byte only on
 
 ## Things a reviewer may still ask about
 
-- `npm install -g pnpm`: pnpm isn't packaged in Debian.
+- `npm install -g pnpm`: pnpm isn't packaged in Debian. From pnpm 12 the npm package installs a
+  prebuilt native binary (`@pnpm/exe.linux-x64`) rather than JavaScript.
 - wasm-pack downloads the prebuilt wasm-bindgen that `Cargo.lock` names, as on CI. Newer
   wasm-pack builds it from source without a lockfile, which gave a different WASM.
 - `sdkmanager "platforms;android-37.0"`: yubikit 3.2+ needs API 37 to compile against.

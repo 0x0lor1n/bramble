@@ -37,6 +37,8 @@ fetch https://dl.google.com/android/repository/commandlinetools-linux-13114758_l
 	wasm-pack-v0.13.1-x86_64-unknown-linux-musl/wasm-pack
 export JAVA_HOME="$T/jdk" COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
 export PATH="$T/node/bin:$T:$JAVA_HOME/bin:$PATH"
+# Node 24 ships a corepack too old for pnpm 12.
+npm install -g corepack@0.37.0
 corepack enable --install-directory "$T"
 
 # The NDK android-release.yml names (NDK_VERSION), and the platform build.gradle compiles against.

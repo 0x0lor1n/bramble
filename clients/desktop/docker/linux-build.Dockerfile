@@ -72,6 +72,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # and this keeps the runtime the same one CI and the Mac use.
 ARG NODE_VERSION=24.19.0
 ARG TARGETARCH
+# Node 24 ships a corepack too old for pnpm 12.
+ARG COREPACK_VERSION=0.37.0
 RUN case "${TARGETARCH:-amd64}" in \
       amd64) NODE_ARCH=x64 ;; \
       arm64) NODE_ARCH=arm64 ;; \
@@ -79,6 +81,7 @@ RUN case "${TARGETARCH:-amd64}" in \
     esac \
     && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" \
       | tar -xJ -C /usr/local --strip-components=1 \
+    && npm install -g corepack@${COREPACK_VERSION} \
     && corepack enable
 
 # No toolchain installed here: rust-toolchain.toml pins the version, and rustup fetches exactly

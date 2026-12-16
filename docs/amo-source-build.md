@@ -10,7 +10,8 @@ this file is the human-readable build recipe, and it ships inside that archive.
 ## Toolchain
 
 - **Node.js 24**
-- **pnpm 10.33.0**, pinned by `packageManager` in the root `package.json`; `corepack enable` selects it.
+- **pnpm 12.29.0**, pinned by `packageManager` in the root `package.json`. Corepack 0.37.0 or newer
+  selects it; the corepack that comes with Node 24 is too old for pnpm 12.
 - **Rust 1.95.0** with the `wasm32-unknown-unknown` target, pinned by `rust-toolchain.toml`, so
   `rustup` picks the exact toolchain automatically inside the repo.
 - **wasm-pack 0.13.1**, used by `pnpm run wasm:build` to compile the crate.
@@ -20,6 +21,7 @@ this file is the human-readable build recipe, and it ships inside that archive.
 ## Build
 
 ```sh
+npm install -g corepack@0.37.0
 corepack enable
 pnpm install --frozen-lockfile        # the lockfile pins every JS dependency
 pnpm run wasm:build                    # Rust -> WASM into clients/extension/public/wasm and wasm-scrub

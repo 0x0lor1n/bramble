@@ -16,7 +16,7 @@
   cargo-tauri,
   nodejs,
   fetchPnpmDeps,
-  pnpm_10,
+  pnpm_12,
   pnpmConfigHook,
   pkg-config,
   wrapGAppsHook3,
@@ -52,14 +52,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # that decides what gets built.
   cargoLock.lockFile = ../src-tauri/Cargo.lock;
 
-  # The top-level helpers, not `pnpm_10.fetchDeps` / `pnpm_10.configHook`: those attributes are
-  # deprecated and warn on every evaluation. `pnpm_10` is still passed, to pin the pnpm the store
+  # The top-level helpers, not the versioned `fetchDeps` / `configHook`: those attributes are
+  # deprecated and warn on every evaluation. `pnpm_12` is still passed, to pin the pnpm the store
   # is built with to the one the lockfile was written by.
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
-    pnpm = pnpm_10;
-    fetcherVersion = 3;
-    hash = "sha256-qChZUY9J6bfEQJGEWcvCm0Avi6R0dphYTsgb0Ds55lg=";
+    pnpm = pnpm_12;
+    fetcherVersion = 5;
+    hash = "sha256-myNvcuRWyrvjGTxvVl/UB1E+GfESeAU2+RDlskWBzGw=";
   };
 
   postPatch = ''
@@ -73,9 +73,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeBuildInputs = [
     cargo-tauri.hook
     nodejs
-    # pnpm itself as well as the hook: the top-level hook, unlike the versioned `pnpm_10.configHook`
+    # pnpm itself as well as the hook: the top-level hook, unlike the versioned `configHook`
     # it replaces, does not bring a pnpm with it and fails at configure time without one.
-    pnpm_10
+    pnpm_12
     pnpmConfigHook
     pkg-config
     wrapGAppsHook3

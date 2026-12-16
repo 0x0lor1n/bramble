@@ -14,7 +14,8 @@ ARG NODE_IMAGE=node:24-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea
 
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
-RUN corepack enable
+# Node 24 ships a corepack too old for pnpm 12.
+RUN npm install -g corepack@0.37.0 && corepack enable
 # The lockfile and only the two manifests the server needs, so this layer stays cached until a
 # dependency changes. Production dependencies of the server alone; zod also goes in
 # /app/node_modules, where the protocol file shared with packages/core finds it. No install

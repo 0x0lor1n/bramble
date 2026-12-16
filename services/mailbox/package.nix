@@ -5,7 +5,7 @@
   stdenv,
   nodejs_24,
   fetchPnpmDeps,
-  pnpm_10,
+  pnpm_12,
   pnpmConfigHook,
   makeWrapper,
   node-gyp,
@@ -22,7 +22,7 @@ stdenv.mkDerivation (finalAttrs: {
   pnpmWorkspaces = [ "bramble-mailbox-server" ];
   pnpmInstallFlags = [ "--prod" ];
   # protocol.ts, shared with packages/core, resolves zod from the root node_modules.
-  prePnpmInstall = "pnpm config set public-hoist-pattern zod";
+  prePnpmInstall = "pnpmInstallFlags+=(--config.public-hoist-pattern=zod)";
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs)
@@ -32,14 +32,14 @@ stdenv.mkDerivation (finalAttrs: {
       pnpmWorkspaces
       pnpmInstallFlags
       ;
-    pnpm = pnpm_10;
-    fetcherVersion = 3;
-    hash = "sha256-X+dquc18/9pRV7io//ErR5ANr1mdOeyGAYM/bCRGCnc=";
+    pnpm = pnpm_12;
+    fetcherVersion = 5;
+    hash = "sha256-QEswP8V8LzKSfoQr1ojD54kUIS1FeUaJdUilY8uym10=";
   };
 
   nativeBuildInputs = [
     nodejs_24
-    pnpm_10
+    pnpm_12
     pnpmConfigHook
     makeWrapper
     node-gyp
