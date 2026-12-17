@@ -17,10 +17,14 @@ export const UPDATE_RETRY_MS = HOUR_MS;
 /** A slow network must not leave a request hanging for the life of the session. */
 const FETCH_TIMEOUT_MS = 10_000;
 
-/** Per target. Presence here IS the capability, as with STORE_REVIEW_URL. */
+/**
+ * Per target. Presence here IS the capability, as with STORE_REVIEW_URL. Android's is a committed
+ * file read from GitHub, so every install gets the same one (updates/README.md). iOS's reports what
+ * the App Store has live, which needs a server to ask Apple.
+ */
 export const UPDATE_MANIFEST_URL: Partial<Record<Target, string>> = {
 	ios: "https://bramble.sh/ios/latest.json",
-	android: "https://bramble.sh/android/latest.json",
+	android: `${REPO_URL.replace("https://github.com/", "https://raw.githubusercontent.com/")}/main/updates/android/latest.json`,
 };
 
 /** Opens the App Store app rather than a web page. */

@@ -9,8 +9,8 @@ check every logged build against the published releases.
 
 The updater signature (docs/release-signing.md) proves Bramble released a build. It says nothing
 about whether everyone received the same one. Whoever holds the updater key can sign a build that
-leaks one person's vault, and serve it to that person alone: the manifest the app fetches,
-`https://bramble.sh/desktop/latest.json`, is ours to answer differently per request. That person
+leaks one person's vault, and serve it to that person alone if the manifest the app fetches is
+ours to answer differently per request, as `https://bramble.sh/desktop/latest.json` was. That person
 could be anyone the key holder is pressured, compromised or legally compelled to target, and a
 legal order can come with a ban on saying it exists.
 
@@ -83,13 +83,20 @@ node scripts/sigsum-monitor.ts
   `tauri build` does for the macOS archive), the release checks each one before publishing
   (`verify-updater-signature.mjs --version`), and the app refuses an update whose signature names
   another version than the manifest offers (`requireSignedVersion`). The Windows installer also
-  refuses to install over a newer version (`allowDowngrades: false`). The same manifest can still
-  keep offering the version you have, which a pull updater can't tell from no release.
+  refuses to install over a newer version (`allowDowngrades: false`).
+- **Holding one person back.** A manifest that keeps offering the version you have looks just like
+  no release, and the log can't show it. So the manifest isn't served by us: the app reads
+  `updates/desktop/latest.json` from `main` on raw.githubusercontent.com (updates/README.md), the
+  same file for everyone, changed only by a public commit. Only GitHub could answer one person
+  differently. Desktop releases up to 0.27.0 still ask bramble.sh, which serves a copy of that file.
 - **It shows everyone got the same build, not that the build matches the source.** That is
   reproducibility's job, which the desktop app does not have yet (docs/reproducible-builds.md).
 - **The extensions and the mobile apps are outside it.** Store-distributed builds go to everyone
-  alike, since we cannot target one user through the Chrome Web Store, AMO, the App Store or a
-  GitHub APK download, and the extensions are checked daily against their source instead.
+  alike, since we cannot target one user through the Chrome Web Store, AMO or the App Store, and
+  the extensions are checked daily against their source instead. Android installs from a GitHub
+  release, and the app only offers an APK under this repository's `releases/download/`. Its
+  manifest is `updates/android/latest.json` on `main`, read the same way as the desktop's, so we
+  can't point one phone at an APK no one else is offered.
 
 **Testing an update locally.** `pnpm build:macos:local-update` builds with the `update-log-test`
 feature: that build trusts Sigsum's test log and a throwaway key made for it

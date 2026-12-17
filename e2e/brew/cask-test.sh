@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-EXPECTED="${1:?the released version, from website/public/desktop/latest.json}"
+EXPECTED="${1:?the released version, from updates/desktop/latest.json}"
 CASK="${2:-/cask/bramble.rb}"
 FULL=flythenimbus/bramble/bramble
 

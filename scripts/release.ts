@@ -120,12 +120,13 @@ const CHROME_DIST = "clients/extension/dist-chromium";
 const CHROME_ZIP = "clients/extension/bramble.zip";
 const CHROME_CRX = "clients/extension/bramble.crx";
 
-/** Desktop version lives in the Tauri config; the updater manifest is served off the website. */
+/** Desktop version lives in the Tauri config. The apps read the update manifests from updates/ on main. */
 const DESKTOP_CONF = "clients/desktop/src-tauri/tauri.conf.json";
-const DESKTOP_MANIFEST = "website/public/desktop/latest.json";
+const DESKTOP_MANIFEST = "updates/desktop/latest.json";
+const ANDROID_MANIFEST = "updates/android/latest.json";
 /** Canonical copy of the Homebrew cask; the published one lives in homebrew/homebrew-cask. */
 const DESKTOP_CASK = "clients/desktop/homebrew/bramble.rb";
-/** Branch deploy-website.yml builds from; the manifest is only live once that runs. */
+/** The branch the apps read the update manifests from, and the one deploy-website.yml builds. */
 const WEBSITE_BRANCH = "main";
 const IOS_PBXPROJ = "clients/mobile/ios/App/App.xcodeproj/project.pbxproj";
 
@@ -141,6 +142,7 @@ const RELEASE_FILES = new Set([
 	CHROME_MANIFEST,
 	DESKTOP_CONF,
 	DESKTOP_MANIFEST,
+	ANDROID_MANIFEST,
 	DESKTOP_CASK,
 ]);
 const isReleaseFile = (path: string): boolean =>
@@ -550,6 +552,34 @@ async function releaseFirefox(version: string) {
 
 // ----- android: GitHub-released, signed .apk + SHA256SUMS -----
 
+/** Releases that move an update manifest come from the branch the apps read it from. */
+function requireReleaseBranch(): void {
+	const onBranch = capture("git rev-parse --abbrev-ref HEAD");
+	if (onBranch !== WEBSITE_BRANCH)
+		fail(
+			`on branch "${onBranch}", but the apps read the update manifest from "${WEBSITE_BRANCH}", ` +
+				`so it would never go live.\nMerge to ${WEBSITE_BRANCH} and release from there.`,
+		);
+}
+
+/**
+ * updates/android/latest.json, the manifest the Android app's update card reads from main. Written
+ * only once the release is public: before that, the card would offer an APK that isn't there.
+ */
+function writeAndroidManifest(version: string, tag: string, apkName: string, apk: Buffer): void {
+	const published = capture(`gh api repos/${REPO}/releases/tags/${tag} --jq .published_at`);
+	const manifest = {
+		version,
+		pub_date: published,
+		url: `https://github.com/${REPO}/releases/download/${tag}/${apkName}`,
+		sha256: createHash("sha256").update(apk).digest("hex"),
+		size: apk.length,
+		release_url: `https://github.com/${REPO}/releases/tag/${tag}`,
+	};
+	// Tabs, as biome formats the repository.
+	writeFileSync(ANDROID_MANIFEST, `${JSON.stringify(manifest, null, "\t")}\n`);
+}
+
 async function releaseAndroid(version: string, resume: boolean) {
 	// versionName is the marketing version; 1-3 dot-separated ints (matches bump:mobile).
 	if (!/^\d+(\.\d+){0,2}$/.test(version))
@@ -563,6 +593,7 @@ async function releaseAndroid(version: string, resume: boolean) {
 	if (flags.has("--runner-publish")) return runnerPublishAndroid(version, tag);
 	if (capture("git status --porcelain")) fail("working tree is dirty; commit or stash first");
 	if (capture(`git tag -l ${tag}`)) fail(`tag ${tag} already exists`);
+	requireReleaseBranch();
 
 	// Signing inputs (post-build; gradle never sees the key). The keystore is age+YubiKey
 	// encrypted; passwords resolve from the env, then the macOS login Keychain, then an
@@ -686,11 +717,9 @@ async function releaseAndroid(version: string, resume: boolean) {
 	const cert = assertReleaseCert(apksigner, java21, apkAsset);
 	console.log(`\nAPK signing cert SHA-256: ${cert}  |  versionCode ${versionCode}`);
 
+	const apk = readFileSync(apkAsset);
 	const sumsAsset = join(stage, "SHA256SUMS");
-	writeFileSync(
-		sumsAsset,
-		`${createHash("sha256").update(readFileSync(apkAsset)).digest("hex")}  ${apkName}\n`,
-	);
+	writeFileSync(sumsAsset, `${createHash("sha256").update(apk).digest("hex")}  ${apkName}\n`);
 
 	// Push the release commit + tag, then publish (release.yml verifies the artifact on publish).
 	run(`git tag ${tag}`);
@@ -701,6 +730,10 @@ async function releaseAndroid(version: string, resume: boolean) {
 	} finally {
 		rmSync(stage, { recursive: true, force: true });
 	}
+	writeAndroidManifest(version, tag, apkName, apk);
+	run(`git add ${ANDROID_MANIFEST}`);
+	run(`git commit -m ${JSON.stringify(`chore(release): android ${version} update manifest`)}`);
+	run(`git push origin ${branch}`);
 	console.log(
 		`\nreleased ${tag} (commit ${commit.slice(0, 9)}): signed as ${apkName}, versionCode ${versionCode}.`,
 	);
@@ -1054,11 +1087,9 @@ async function runnerPublishAndroid(version: string, tag: string): Promise<void>
 		rmSync(tmp, { recursive: true, force: true });
 	}
 	const cert = assertReleaseCert(apksigner, java21, apkAsset);
+	const apk = readFileSync(apkAsset);
 	const sumsAsset = join(stage, "SHA256SUMS");
-	writeFileSync(
-		sumsAsset,
-		`${createHash("sha256").update(readFileSync(apkAsset)).digest("hex")}  ${apkName}\n`,
-	);
+	writeFileSync(sumsAsset, `${createHash("sha256").update(apk).digest("hex")}  ${apkName}\n`);
 
 	// --dry-run stops at the last point where nothing is public: everything a release proves about
 	// the keystore, the password and the cert has been proven, and nothing has been committed.
@@ -1092,6 +1123,16 @@ async function runnerPublishAndroid(version: string, tag: string): Promise<void>
 	} finally {
 		rmSync(stage, { recursive: true, force: true });
 	}
+	// Onto main as it is now, like the desktop manifest: this file is the release's alone.
+	writeAndroidManifest(version, tag, apkName, apk);
+	commitOverReleases({
+		repo: REPO,
+		branch: "main",
+		base: capture(`gh api repos/${REPO}/git/ref/heads/main --jq .object.sha`),
+		headline: `chore(release): android ${version} update manifest`,
+		files: [ANDROID_MANIFEST],
+		isReleaseFile,
+	});
 	console.log(
 		`\nreleased ${tag} (commit ${commit.slice(0, 9)}): ${apkName}, versionCode ${meta.versionCode}, cert ${cert}.`,
 	);
@@ -2189,15 +2230,9 @@ async function releaseDesktop(version: string, universal: boolean, resume = fals
 		console.log(`resuming ${tag}: publishing the build already on disk, no rebuild`);
 	} else if (capture(`git tag -l ${tag}`)) fail(`tag ${tag} already exists`);
 
-	// The manifest reaches apps only via the website, and deploy-website.yml runs on pushes to
-	// main. Released from anywhere else, the GitHub release is real and no installed app ever
-	// hears about it — the quietest possible failure.
-	const onBranch = capture("git rev-parse --abbrev-ref HEAD");
-	if (onBranch !== WEBSITE_BRANCH)
-		fail(
-			`on branch "${onBranch}", but the website deploys from "${WEBSITE_BRANCH}" — the update ` +
-				`manifest would never go live.\nMerge to ${WEBSITE_BRANCH} and release from there.`,
-		);
+	// The apps read the manifest from main. Released from anywhere else, the GitHub release is
+	// real and no installed app ever hears about it: the quietest possible failure.
+	requireReleaseBranch();
 
 	// Signing + notarization prereqs, before the slow gate + build. Notarization is required rather
 	// than optional here, unlike a local build: Gatekeeper blocks an un-notarized app on every

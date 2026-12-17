@@ -15,7 +15,7 @@ use sigsum::policy::SIGSUM_GENERIC_2025_1 as POLICY;
 use sigsum::policy::SIGSUM_TEST1_2025 as POLICY;
 use sigsum::{Hash, PublicKey, SigsumSignature};
 
-/// Where the update manifest (website/public/desktop/latest.json) keeps the proofs: a map from the
+/// Where the update manifest (updates/desktop/latest.json) keeps the proofs: a map from the
 /// artifact's SHA-256 in hex to its Sigsum proof, so an artifact shared by two platforms has one.
 pub const PROOFS_FIELD: &str = "sigsum_proofs";
 

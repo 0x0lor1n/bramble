@@ -2,11 +2,10 @@
  * Where each desktop download lives, and what a package-manager install looks like.
  *
  * The version is read from the update manifest rather than kept as a constant here. That file is
- * written by the release script and committed in the same push that redeploys this site
- * (docs/desktop-port.md), so the two cannot drift, and a release never needs to remember the
- * website exists.
+ * written by the release script, and committing it redeploys this site (updates/README.md), so
+ * the two cannot drift, and a release never needs to remember the website exists.
  */
-import manifest from "../../../website/public/desktop/latest.json";
+import manifest from "../../../updates/desktop/latest.json";
 
 const REPO = "https://github.com/bramble-sh/bramble";
 
