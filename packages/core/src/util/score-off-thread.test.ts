@@ -81,4 +81,28 @@ describe("scorePasswords", () => {
 		expect(scores.slice(500, 1000)).toEqual(Array(500).fill(0));
 		expect(scores.slice(1000)).toEqual(all.slice(1000).map(workerScore));
 	});
+
+	it("ends every worker when the caller leaves", async () => {
+		const workers: ReturnType<typeof fakeWorker>[] = [];
+		const spawn = () => {
+			const w = fakeWorker();
+			w.postMessage = (msg) => {
+				w.posted.push(msg);
+			};
+			workers.push(w);
+			return w as unknown as Worker;
+		};
+		const leave = new AbortController();
+		const scoring = scorePasswords(passwords(2000), { spawn, signal: leave.signal });
+		leave.abort();
+		await expect(scoring).rejects.toThrow(/left/);
+		expect(workers).toHaveLength(4);
+		expect(workers.every((w) => w.terminated)).toBe(true);
+	});
+
+	it("stops scoring on the page when the caller leaves", async () => {
+		const leave = new AbortController();
+		leave.abort();
+		await expect(scorePasswords(["a", "bb"], { signal: leave.signal })).rejects.toThrow(/left/);
+	});
 });

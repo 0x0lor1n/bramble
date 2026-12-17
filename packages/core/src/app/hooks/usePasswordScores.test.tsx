@@ -15,10 +15,11 @@ vi.mock("../../util/password-strength", async (importOriginal) => ({
 	},
 }));
 
-// Each batch handed to the off-thread scorer, held back while `hold` is set.
+// Each batch handed to the off-thread scorer and its signal, held back while `hold` is set.
 const off = vi.hoisted(() => ({
 	hold: false,
 	calls: [] as string[][],
+	signals: [] as (AbortSignal | undefined)[],
 	held: [] as (() => void)[],
 }));
 vi.mock("../../util/score-off-thread", async (importOriginal) => {
@@ -26,6 +27,7 @@ vi.mock("../../util/score-off-thread", async (importOriginal) => {
 	return {
 		scorePasswords: async (...args: Parameters<typeof real.scorePasswords>) => {
 			off.calls.push([...args[0]]);
+			off.signals.push(args[1]?.signal);
 			if (off.hold) await new Promise<void>((resume) => off.held.push(resume));
 			return real.scorePasswords(...args);
 		},
@@ -37,6 +39,7 @@ afterEach(() => {
 	h.calls = [];
 	off.hold = false;
 	off.calls = [];
+	off.signals = [];
 	off.held = [];
 });
 
@@ -121,10 +124,45 @@ describe("usePasswordScores", () => {
 		await waitFor(() => expect(off.calls).toHaveLength(1));
 		rerender({ entries: [a, b, login("c", "correct-horse")] });
 		await waitFor(() => expect(off.calls).toHaveLength(2));
+		expect(off.signals[0]?.aborted).toBe(false);
 		off.hold = false;
 		for (const resume of off.held.splice(0)) resume();
 		await waitFor(() => expect(result.current.size).toBe(3));
 		expect(off.calls).toEqual([["hunter2", "4z8Kq-Vb2Tn-9wRx"], ["correct-horse"]]);
+	});
+
+	// A lock empties the list: scoring nobody is waiting for stops there, not when it finishes.
+	it("ends the scoring in progress when the vault locks", async () => {
+		off.hold = true;
+		const { rerender } = renderHook(({ entries }) => usePasswordScores(entries), {
+			initialProps: { entries: [login("a", "hunter2")] as Entry[] },
+		});
+		await waitFor(() => expect(off.calls).toHaveLength(1));
+		rerender({ entries: [] });
+		expect(off.signals[0]?.aborted).toBe(true);
+	});
+
+	it("scores a login again when it comes back after its scoring was ended", async () => {
+		off.hold = true;
+		const a = login("a", "hunter2");
+		const { result, rerender } = renderHook(({ entries }) => usePasswordScores(entries), {
+			initialProps: { entries: [a] as Entry[] },
+		});
+		await waitFor(() => expect(off.calls).toHaveLength(1));
+		rerender({ entries: [] });
+		rerender({ entries: [a] });
+		await waitFor(() => expect(off.calls).toHaveLength(2));
+		off.hold = false;
+		for (const resume of off.held.splice(0)) resume();
+		await waitFor(() => expect(result.current.get("a")).toBe(1));
+	});
+
+	it("ends the scoring in progress when the list goes away", async () => {
+		off.hold = true;
+		const { unmount } = renderHook(() => usePasswordScores([login("a", "hunter2")]));
+		await waitFor(() => expect(off.calls).toHaveLength(1));
+		unmount();
+		expect(off.signals[0]?.aborted).toBe(true);
 	});
 
 	it("gets through a large vault", async () => {

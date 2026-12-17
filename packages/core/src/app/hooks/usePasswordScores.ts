@@ -31,9 +31,27 @@ export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string
 	// Scores still being made, by entry object. A change that lands meanwhile (a breach mark, a
 	// sync, an edit) waits for them instead of scoring the same logins again, so a vault that keeps
 	// changing still finishes.
-	const pending = useRef(new WeakMap<LoginEntry, Promise<StrengthScore>>());
+	const pending = useRef(
+		new WeakMap<LoginEntry, { score: Promise<StrengthScore>; ended: AbortSignal }>(),
+	);
+	// The batches being scored. One whose logins are all gone (a lock, another vault) is ended there.
+	const batches = useRef(new Set<{ logins: LoginEntry[]; leave: AbortController }>());
 
 	useEffect(() => {
+		const all = batches.current;
+		return () => {
+			for (const batch of all) batch.leave.abort();
+			all.clear();
+		};
+	}, []);
+
+	useEffect(() => {
+		const live = new Set(entries);
+		for (const batch of batches.current) {
+			if (batch.logins.some((e) => live.has(e))) continue;
+			batch.leave.abort();
+			batches.current.delete(batch);
+		}
 		let current = true;
 		const known = new Map<string, StrengthScore>();
 		const waits: Promise<unknown>[] = [];
@@ -43,25 +61,35 @@ export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string
 			const score = scored.get(e);
 			const coming = pending.current.get(e);
 			if (score !== undefined) known.set(e.id, score);
-			else if (coming) waits.push(coming.then((s) => known.set(e.id, s)));
+			// One whose batch was ended (it left the list and came back) is scored again.
+			else if (coming && !coming.ended.aborted)
+				waits.push(coming.score.then((s) => known.set(e.id, s)));
 			else todo.push(e);
 		}
 		const publish = () => setScores((prev) => (sameScores(prev, known) ? prev : known));
 		if (todo.length > 0) {
 			// Several logins sharing a password are scored once.
 			const passwords = [...new Set(todo.map((e) => e.password))];
-			const batch = scorePasswords(passwords).then(
+			const own = { logins: todo, leave: new AbortController() };
+			batches.current.add(own);
+			const batch = scorePasswords(passwords, { signal: own.leave.signal }).then(
 				(s) => new Map(passwords.map((p, i) => [p, s[i] as StrengthScore])),
 			);
+			const done = () => batches.current.delete(own);
+			batch.then(done, done);
 			for (const e of todo) {
 				const coming = batch.then((byPassword) => {
 					const s = byPassword.get(e.password) as StrengthScore;
 					scored.set(e, s);
 					return s;
 				});
-				pending.current.set(e, coming);
-				// Settled either way: a batch that failed is tried again by the next change.
-				const settle = () => pending.current.delete(e);
+				const mine = { score: coming, ended: own.leave.signal };
+				pending.current.set(e, mine);
+				// Settled either way: a batch that failed is tried again by the next change. Only its
+				// own record is cleared, never a newer batch's for the same login.
+				const settle = () => {
+					if (pending.current.get(e) === mine) pending.current.delete(e);
+				};
 				coming.then(settle, settle);
 				waits.push(coming.then((s) => known.set(e.id, s)));
 			}
@@ -75,7 +103,7 @@ export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string
 				if (current) publish();
 			},
 			() => {
-				// The estimator failed to load: the list shows no strength, as before it had any.
+				// Ended, or the estimator failed to load: the list shows no strength, as before it had any.
 			},
 		);
 		return () => {
