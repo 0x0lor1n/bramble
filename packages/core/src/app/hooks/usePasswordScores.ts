@@ -1,15 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Entry, LoginEntry } from "../../hooks/useVault";
-import { loadPasswordScorer, type StrengthScore } from "../../util/password-strength";
+import type { StrengthScore } from "../../util/password-strength";
+import { scorePasswords } from "../../util/score-off-thread";
 
 /**
  * Scores by entry object. An edit makes a new object, so it is scored again, and a lock drops the
  * entries and these with them: no password is held here that the vault isn't holding already.
  */
 const scored = new WeakMap<LoginEntry, StrengthScore>();
-
-/** How long scoring may hold the page before it yields: about half a frame. */
-const SLICE_MS = 8;
 
 const NONE: ReadonlyMap<string, StrengthScore> = new Map();
 
@@ -23,56 +21,65 @@ function sameScores(a: ReadonlyMap<string, StrengthScore>, b: ReadonlyMap<string
 	return true;
 }
 
-const yieldToPage = () => new Promise((resolve) => setTimeout(resolve, 0));
-
 /**
- * zxcvbn scores of the live logins' passwords, by entry id. A thousand logins take a second or
- * more to score, so it runs in slices that let the page breathe, and the result arrives whole once
- * they are done. Until then the previous scores stand.
+ * zxcvbn scores of the live logins' passwords, by entry id. A vault's worth is scored off the
+ * page's thread (score-off-thread.ts), and the result arrives whole once it is done. Until then
+ * the previous scores stand.
  */
 export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string, StrengthScore> {
 	const [scores, setScores] = useState(NONE);
+	// Scores still being made, by entry object. A change that lands meanwhile (a breach mark, a
+	// sync, an edit) waits for them instead of scoring the same logins again, so a vault that keeps
+	// changing still finishes.
+	const pending = useRef(new WeakMap<LoginEntry, Promise<StrengthScore>>());
 
 	useEffect(() => {
-		let cancelled = false;
+		let current = true;
 		const known = new Map<string, StrengthScore>();
+		const waits: Promise<unknown>[] = [];
 		const todo: LoginEntry[] = [];
 		for (const e of entries) {
 			if (!scoreable(e)) continue;
 			const score = scored.get(e);
-			if (score === undefined) todo.push(e);
-			else known.set(e.id, score);
+			const coming = pending.current.get(e);
+			if (score !== undefined) known.set(e.id, score);
+			else if (coming) waits.push(coming.then((s) => known.set(e.id, s)));
+			else todo.push(e);
 		}
 		const publish = () => setScores((prev) => (sameScores(prev, known) ? prev : known));
-		if (todo.length === 0) {
+		if (todo.length > 0) {
+			// Several logins sharing a password are scored once.
+			const passwords = [...new Set(todo.map((e) => e.password))];
+			const batch = scorePasswords(passwords).then(
+				(s) => new Map(passwords.map((p, i) => [p, s[i] as StrengthScore])),
+			);
+			for (const e of todo) {
+				const coming = batch.then((byPassword) => {
+					const s = byPassword.get(e.password) as StrengthScore;
+					scored.set(e, s);
+					return s;
+				});
+				pending.current.set(e, coming);
+				// Settled either way: a batch that failed is tried again by the next change.
+				const settle = () => pending.current.delete(e);
+				coming.then(settle, settle);
+				waits.push(coming.then((s) => known.set(e.id, s)));
+			}
+		}
+		if (waits.length === 0) {
 			publish();
 			return;
 		}
-		void (async () => {
-			const score = await loadPasswordScorer();
-			// Several logins sharing a password are scored once.
-			const byPassword = new Map<string, StrengthScore>();
-			let sliceStart = performance.now();
-			for (const e of todo) {
-				if (cancelled) return;
-				let s = byPassword.get(e.password);
-				if (s === undefined) {
-					s = score(e.password);
-					byPassword.set(e.password, s);
-				}
-				scored.set(e, s);
-				known.set(e.id, s);
-				if (performance.now() - sliceStart > SLICE_MS) {
-					await yieldToPage();
-					sliceStart = performance.now();
-				}
-			}
-			if (!cancelled) publish();
-		})().catch(() => {
-			// The estimator failed to load: the list shows no strength, as before it had any.
-		});
+		Promise.all(waits).then(
+			() => {
+				if (current) publish();
+			},
+			() => {
+				// The estimator failed to load: the list shows no strength, as before it had any.
+			},
+		);
 		return () => {
-			cancelled = true;
+			current = false;
 		};
 	}, [entries]);
 
