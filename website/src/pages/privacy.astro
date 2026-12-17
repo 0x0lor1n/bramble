@@ -14,7 +14,7 @@ const vendors = [
 	{
 		name: "Cloudflare",
 		use: resolveGates(
-			`Hosting bramble.sh, <Until commit="9acc3cd9" on="desktop android">the apps' update checks</Until><Since commit="9acc3cd9" on="desktop android">the iPhone app's update check</Since>, and the APT repository`,
+			`Hosting bramble.sh, <Until commit="57b71dc5" on="desktop android">the apps' update checks</Until><Since commit="57b71dc5" on="desktop android">the iPhone app's update check</Since>, and the APT repository`,
 			gateStatus,
 		),
 		limits:
@@ -52,7 +52,7 @@ const vendors = [
 	{
 		name: "GitHub",
 		use: resolveGates(
-			`Bramble's code, <Until commit="9acc3cd9" on="desktop android">and its downloads: Android APKs, desktop installers, and desktop updates</Until><Since commit="9acc3cd9" on="desktop android">its downloads (Android APKs, desktop installers and desktop updates), and the desktop and Android update checks</Since>`,
+			`Bramble's code, <Until commit="57b71dc5" on="desktop android">and its downloads: Android APKs, desktop installers, and desktop updates</Until><Since commit="57b71dc5" on="desktop android">its downloads (Android APKs, desktop installers and desktop updates), and the desktop and Android update checks</Since>`,
 			gateStatus,
 		),
 		limits:
@@ -272,14 +272,14 @@ const effective = switched && switched > POSTED ? switched : POSTED;
 	<p>
 		The desktop app is installed directly rather than from a store, so it looks for new versions
 		itself. A few seconds after it opens, and then once a day for as long as it keeps running, it
-		downloads a small file <Until commit="9acc3cd9" on="desktop android">from bramble.sh</Until> that names the latest version. <Since commit="9acc3cd9" on="desktop android">The
+		downloads a small file <Until commit="57b71dc5" on="desktop android">from bramble.sh</Until> that names the latest version. <Since commit="57b71dc5" on="desktop android">The
 		file is part of Bramble's public code on GitHub, so everyone gets the same one.</Since> You can turn this off in Settings → About, under Updates, with "Check for updates when
 		Bramble opens"; you can still check by hand from the same place, or from the app menu.
 	</p>
 	<p>
 		The mobile apps do the same at most once a day, so they can tell you when a newer version is
-		out. <Until commit="9acc3cd9" on="desktop android">The iPhone app's file names the version live on the App Store, which bramble.sh
-		reads from Apple, so your phone does not contact Apple for it.</Until><Since commit="9acc3cd9" on="desktop android">The Android
+		out. <Until commit="57b71dc5" on="desktop android">The iPhone app's file names the version live on the App Store, which bramble.sh
+		reads from Apple, so your phone does not contact Apple for it.</Until><Since commit="57b71dc5" on="desktop android">The Android
 		app reads its file from GitHub too. The iPhone app's file comes from bramble.sh, which reads the
 		version live on the App Store from Apple, so your phone does not contact Apple for it.</Since>
 		The same Settings switch turns it off.
@@ -288,7 +288,7 @@ const effective = switched && switched > POSTED ? switched : POSTED;
 		<li>
 			<strong>What is sent.</strong> An ordinary web request for that file, the same for everyone.
 			Nothing from your vault, your settings, or your device is included. Like any web request it
-			shows your IP address to the server<Until commit="9acc3cd9" on="desktop android">; bramble.sh is hosted by Cloudflare.</Until><Since commit="9acc3cd9" on="desktop android">:
+			shows your IP address to the server<Until commit="57b71dc5" on="desktop android">; bramble.sh is hosted by Cloudflare.</Until><Since commit="57b71dc5" on="desktop android">:
 				GitHub for the desktop and Android apps, and bramble.sh (hosted by Cloudflare) for the
 				iPhone app. Older versions of the desktop and Android apps still check bramble.sh.</Since>
 		</li>
