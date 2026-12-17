@@ -152,11 +152,13 @@ export function BiometricSection() {
 
 	// "Vault" rather than "passwords", matching the master-password and recovery-code rows above.
 	const subtitle = !biometricAvailable
-		? say(
-				t`Set up ${brand} on this device to use this.`,
-				t`Set up a passcode on this device to use this.`,
-				t`Set up fingerprint or face unlock on this device to use this.`,
-			)
+		? biometryType === "fingerprint"
+			? t`Set up a fingerprint on this device to use this.`
+			: say(
+					t`Set up ${brand} on this device to use this.`,
+					t`Set up a passcode on this device to use this.`,
+					t`Set up fingerprint or face unlock on this device to use this.`,
+				)
 		: biometricSessionOnly
 			? t`The key stays in memory while the vault is locked. After a restart, use your master password.`
 			: say(

@@ -319,6 +319,12 @@ describe("BiometricSection with a session-only gate", () => {
 		expect(screen.queryByLabelText(/toggle unlock on open/i)).toBeNull();
 	});
 
+	it("asks for a fingerprint when the reader has none enrolled", () => {
+		h.biometricAvailable = false;
+		mount("desktop");
+		expect(screen.getByText("Set up a fingerprint on this device to use this.")).toBeTruthy();
+	});
+
 	it("stores the switch once the master password arms it", async () => {
 		mount("desktop");
 		fireEvent.click(screen.getByLabelText("Fingerprint"));

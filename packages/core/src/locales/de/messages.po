@@ -6006,6 +6006,10 @@ msgstr "Um diese Funktion zu nutzen, richten Sie {brand} auf diesem Gerät ein."
 #~ msgstr "Richten Sie {name} auf diesem Gerät ein, um dies zu verwenden."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up a fingerprint on this device to use this."
+msgstr "Um diese Funktion zu nutzen, richten Sie auf diesem Gerät einen Fingerabdruck ein."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Set up a passcode on this device to use this."
 msgstr "Um diese Funktion zu nutzen, richten Sie auf diesem Gerät einen Passcode ein."
 

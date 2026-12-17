@@ -5689,6 +5689,10 @@ msgid "Set up {brand} on this device to use this."
 msgstr "이 기능을 사용하려면 이 기기에서 {brand}을(를) 설정하세요."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up a fingerprint on this device to use this."
+msgstr "이 기능을 사용하려면 이 기기에서 지문을 설정하세요."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Set up a passcode on this device to use this."
 msgstr "이 기능을 사용하려면 이 기기에서 암호를 설정하세요."
 

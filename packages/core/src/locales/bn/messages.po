@@ -5998,6 +5998,10 @@ msgstr "এটি ব্যবহার করতে এই ডিভাইস�
 #~ msgstr "Set up {name} on this device to use this."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up a fingerprint on this device to use this."
+msgstr "এটি ব্যবহার করতে এই ডিভাইসে একটি ফিঙ্গারপ্রিন্ট সেট আপ করুন।"
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Set up a passcode on this device to use this."
 msgstr "এটি ব্যবহার করতে এই ডিভাইসে একটি পাসকোড সেট আপ করুন।"
 

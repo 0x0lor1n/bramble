@@ -518,7 +518,12 @@ fn sleep_watch(bus: &Connection) -> zbus::Result<()> {
         let Ok(going) = msg?.body().deserialize::<bool>() else {
             continue;
         };
-        on_prepare_for_sleep(going, &mut held, || inhibit_sleep(bus), forget);
+        on_prepare_for_sleep(
+            going,
+            &mut held,
+            || inhibit_sleep(bus),
+            || cache().sleep_guarded(false),
+        );
         cache().sleep_guarded(held.is_some());
     }
     Ok(())

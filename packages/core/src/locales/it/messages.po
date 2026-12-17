@@ -6006,6 +6006,10 @@ msgstr "Configuri {brand} su questo dispositivo per utilizzare questa opzione."
 #~ msgstr "Configurare {name} su questo dispositivo per utilizzarlo."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up a fingerprint on this device to use this."
+msgstr "Configuri un'impronta digitale su questo dispositivo per utilizzare questa opzione."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Set up a passcode on this device to use this."
 msgstr "Imposti un codice di accesso su questo dispositivo per utilizzare questa opzione."
 
