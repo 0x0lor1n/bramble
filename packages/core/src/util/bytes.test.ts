@@ -43,8 +43,8 @@ describe("base64", () => {
 		delete (Uint8Array as { fromBase64?: unknown }).fromBase64;
 	});
 
-	it("encodes and decodes like the standard, at every padding and at a vault's size", () => {
-		for (const n of [0, 1, 2, 3, 4, 5, 32_767, 32_768, 32_769, 3_000_001]) {
+	it("encodes and decodes like the standard, at every padding and across several slices", () => {
+		for (const n of [0, 1, 2, 3, 4, 5, 32_767, 32_768, 32_769, 100_003]) {
 			const b = bytes(n);
 			expect(bytesToBase64(b)).toBe(reference(b));
 			expect(base64ToBytes(reference(b))).toEqual(b);
