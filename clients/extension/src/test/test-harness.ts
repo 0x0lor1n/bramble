@@ -203,6 +203,16 @@ export function defaultOffscreen(msg: AnyMsg): OffscreenResponse {
 			return { ok: true, data: null };
 		case "CRYPTO_ENCRYPT":
 			return { ok: true, data: { ciphertext: "ct", iv: "iv", wrappedDek: "wd", dekIv: "di" } };
+		case "CRYPTO_ENCRYPT_BATCH":
+			return {
+				ok: true,
+				data: ((msg.payload as { plaintextJsons?: string[] })?.plaintextJsons ?? []).map(() => ({
+					ciphertext: "ct",
+					iv: "iv",
+					wrappedDek: "wd",
+					dekIv: "di",
+				})),
+			};
 		case "CRYPTO_ENCRYPT_OUTER":
 			return { ok: true, data: { iv: "outerIv", ciphertext: "outerCt" } };
 		case "CRYPTO_DECRYPT_OUTER":

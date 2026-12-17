@@ -137,6 +137,47 @@ const ENTRY_MUTATIONS: Mutation[] = [
 	],
 ];
 
+// A save re-encrypts every entry, so where an encrypt is a round trip (the extension's crypto host)
+// the whole vault goes in one call; one call per entry took over a second for 2000 logins.
+describe("a save's entry encryption", () => {
+	it("goes in one batch when the platform has one, each ciphertext under its own entry", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a"), login("b"), login("c")]);
+		const single = vi.spyOn(h.crypto, "encryptEntry");
+		const encryptEntries = vi.fn(async (jsons: string[]) =>
+			jsons.map((json) => ({ ciphertext: `ct:${json}`, iv: "iv", wrappedDek: "wd", dekIv: "di" })),
+		);
+		Object.assign(h.crypto, { encryptEntries });
+		const target = seeded.entries.find((e) => e.name === "b")!;
+		await h.mutations.setTags(seeded, [target.id], { add: ["work"] });
+
+		expect(encryptEntries).toHaveBeenCalledTimes(1);
+		expect(encryptEntries.mock.calls[0]![0]).toHaveLength(3);
+		expect(single).not.toHaveBeenCalled();
+		const { entries } = await h.mutations.readEntriesPayload();
+		for (const e of entries) {
+			const name = seeded.entries.find((s) => s.id === e.id)!.name;
+			expect(JSON.parse(e.ciphertext.slice(3)).name).toBe(name);
+		}
+	});
+
+	it("writes nothing when the batch answers for fewer entries than it was given", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a"), login("b")]);
+		const writes = h.writes();
+		Object.assign(h.crypto, {
+			encryptEntries: async (jsons: string[]) =>
+				jsons
+					.slice(1)
+					.map((json) => ({ ciphertext: `ct:${json}`, iv: "iv", wrappedDek: "wd", dekIv: "di" })),
+		});
+		await expect(
+			h.mutations.setTags(seeded, [seeded.entries[0]!.id], { add: ["work"] }),
+		).rejects.toThrow("encrypted 1 of 2 entries");
+		expect(h.writes()).toBe(writes);
+	});
+});
+
 describe("createEntryMutations", () => {
 	it("add stamps the new entry and writes once", async () => {
 		const h = harness();

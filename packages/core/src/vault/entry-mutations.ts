@@ -5,7 +5,7 @@
 // CONTEXT.md (VaultEntries, EntryMutations) and docs/vault-format.md.
 
 import type { AutofillAdapter } from "../adapters/autofill";
-import type { CryptoAdapter } from "../adapters/crypto";
+import type { CryptoAdapter, EncryptedPayload } from "../adapters/crypto";
 import type { StorageAdapter } from "../adapters/storage";
 import { type IconResult, iconFetchSite } from "../entry-icons/fetch-queue";
 import type { EntryIcon } from "../entry-icons/saved";
@@ -122,7 +122,12 @@ export type ResolveChoice =
 export interface EntryMutationsDeps {
 	crypto: Pick<
 		CryptoAdapter,
-		"encryptEntry" | "encryptWithVek" | "decryptWithVek" | "decryptEntries" | "notifyExternalChange"
+		| "encryptEntry"
+		| "encryptEntries"
+		| "encryptWithVek"
+		| "decryptWithVek"
+		| "decryptEntries"
+		| "notifyExternalChange"
 	>;
 	storage: Pick<StorageAdapter, "writeVaultBlob">;
 	autofill: Pick<AutofillAdapter, "beginIndexUpdate" | "setIndex" | "setSshKeys">;
@@ -373,24 +378,29 @@ export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 
 	// Encrypt each entry under a fresh DEK and pair it with its stamp.
 	const buildPayload = async (next: VaultEntries): Promise<EntriesPayload> => {
-		const entries: EncryptedEntry[] = await Promise.all(
-			next.entries.map(async (entry) => {
-				const { id, ...data } = entry;
-				const enc = await crypto.encryptEntry(JSON.stringify(data));
-				const hlc = next.stamps.get(id);
-				if (!hlc) throw new Error(`missing sync stamp for entry ${id}`);
-				return {
-					id,
-					wrappedDek: enc.wrappedDek,
-					dekIv: enc.dekIv,
-					ciphertext: enc.ciphertext,
-					iv: enc.iv,
-					hlc,
-					...next.causal.get(id),
-					...(data.type === "unlock-key" ? { localOnly: true as const } : {}),
-				};
-			}),
-		);
+		const plaintexts = next.entries.map(({ id: _id, ...data }) => JSON.stringify(data));
+		const sealed = crypto.encryptEntries
+			? await crypto.encryptEntries(plaintexts)
+			: await Promise.all(plaintexts.map((json) => crypto.encryptEntry(json)));
+		// Paired by position, so a short answer must never be written.
+		if (sealed.length !== next.entries.length) {
+			throw new Error(`encrypted ${sealed.length} of ${next.entries.length} entries`);
+		}
+		const entries: EncryptedEntry[] = next.entries.map(({ id, type }, i) => {
+			const enc = sealed[i] as EncryptedPayload;
+			const hlc = next.stamps.get(id);
+			if (!hlc) throw new Error(`missing sync stamp for entry ${id}`);
+			return {
+				id,
+				wrappedDek: enc.wrappedDek,
+				dekIv: enc.dekIv,
+				ciphertext: enc.ciphertext,
+				iv: enc.iv,
+				hlc,
+				...next.causal.get(id),
+				...(type === "unlock-key" ? { localOnly: true as const } : {}),
+			};
+		});
 		const tombstones = [...next.tombstones].map(([id, hlc]) => ({
 			id,
 			hlc,

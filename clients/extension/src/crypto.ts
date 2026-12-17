@@ -30,6 +30,7 @@ import type {
 	CryptoDecryptBatch,
 	CryptoDecryptOuter,
 	CryptoEncrypt,
+	CryptoEncryptBatch,
 	CryptoEncryptOuter,
 	CryptoMailboxId,
 	CryptoMailboxOpen,
@@ -227,6 +228,10 @@ function makeCrypto(vaultId?: string): CryptoAdapter {
 
 		encryptEntry: (plaintextJson) =>
 			send<EncryptedPayload>("CRYPTO_ENCRYPT", { plaintextJson } satisfies CryptoEncrypt),
+		encryptEntries: (plaintextJsons) =>
+			send<EncryptedPayload[]>("CRYPTO_ENCRYPT_BATCH", {
+				plaintextJsons,
+			} satisfies CryptoEncryptBatch),
 		decryptEntry: (payload) => send<string>("CRYPTO_DECRYPT", payload satisfies CryptoDecrypt),
 		decryptEntries: (payloads) =>
 			send<(string | null)[]>("CRYPTO_DECRYPT_BATCH", {
