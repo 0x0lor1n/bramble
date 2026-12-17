@@ -1174,8 +1174,8 @@ msgstr "আনলক স্ক্রিন আসামাত্রই {brand} �
 #~ msgstr "আনলক স্ক্রিন আসামাত্রই ট্যাপ ছাড়াই Face ID বা ফিঙ্গারপ্রিন্ট চাওয়া হবে।"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
-msgstr "আনলক স্ক্রিন আসামাত্রই Face ID বা ফিঙ্গারপ্রিন্ট চাওয়া হবে।"
+#~ msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
+#~ msgstr "আনলক স্ক্রিন আসামাত্রই Face ID বা ফিঙ্গারপ্রিন্ট চাওয়া হবে।"
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 #~ msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens, with no tap."
@@ -1184,6 +1184,10 @@ msgstr "আনলক স্ক্রিন আসামাত্রই Face ID �
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens."
 msgstr "Bramble খোলামাত্রই Touch ID বা Windows Hello চাওয়া হবে।"
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Ask for your fingerprint or face as soon as the unlock screen appears."
+msgstr "আনলক স্ক্রিন আসামাত্রই আপনার ফিঙ্গারপ্রিন্ট বা মুখ চাওয়া হবে।"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Ask for your passcode as soon as the unlock screen appears, with no tap."
@@ -4661,8 +4665,8 @@ msgstr "শুধুমাত্র {brand} আনলক করতে পার�
 #~ msgstr "শুধু Face ID বা ফিঙ্গারপ্রিন্ট দিয়েই আনলক করা যাবে। কোনো ফেস বা ফিঙ্গারপ্রিন্ট যোগ করলে বা সরালে এটি বন্ধ হয়ে যাবে, তখন মাস্টার পাসওয়ার্ড দিয়ে আবার চালু করতে হবে।"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
-msgstr "শুধুমাত্র Face ID বা ফিঙ্গারপ্রিন্ট আনলক করতে পারে। মুখ বা ফিঙ্গারপ্রিন্ট যোগ বা অপসারণ করলে এটি বন্ধ হয়ে যায়।"
+#~ msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
+#~ msgstr "শুধুমাত্র Face ID বা ফিঙ্গারপ্রিন্ট আনলক করতে পারে। মুখ বা ফিঙ্গারপ্রিন্ট যোগ বা অপসারণ করলে এটি বন্ধ হয়ে যায়।"
 
 #. placeholder {0}: descriptor.label
 #: packages/core/src/app/screens/Settings/components/AliasSection.tsx
@@ -4684,6 +4688,10 @@ msgstr "কেবল এই ডিভাইস"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Only your Apple Watch can unlock."
 msgstr "শুধু আপনার Apple Watch দিয়েই আনলক করা যাবে।"
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Only your fingerprint or face can unlock. Adding or removing one turns this off."
+msgstr "শুধুমাত্র আপনার ফিঙ্গারপ্রিন্ট বা মুখ আনলক করতে পারে। মুখ বা ফিঙ্গারপ্রিন্ট যোগ বা অপসারণ করলে এটি বন্ধ হয়ে যায়।"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Only your passcode can unlock. Adding or removing a face or fingerprint turns this off, and you'll re-enable it with your master password."
@@ -6001,8 +6009,12 @@ msgid "Set up aliases"
 msgstr "বিকল্প নাম সেট আপ করুন"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Set up Face ID or a fingerprint on this device to use this."
-msgstr "এটি ব্যবহার করতে এই ডিভাইসে Face ID বা ফিঙ্গারপ্রিন্ট সেট আপ করুন।"
+#~ msgid "Set up Face ID or a fingerprint on this device to use this."
+#~ msgstr "এটি ব্যবহার করতে এই ডিভাইসে Face ID বা ফিঙ্গারপ্রিন্ট সেট আপ করুন।"
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up fingerprint or face unlock on this device to use this."
+msgstr "এটি ব্যবহার করতে এই ডিভাইসে ফিঙ্গারপ্রিন্ট বা মুখ আনলক সেট আপ করুন।"
 
 #. placeholder {0}: shell.appName
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -7698,8 +7710,8 @@ msgstr "{brand} ব্যবহার করে আপনার ভল্ট আ
 #~ msgstr "Unlock your vault using {name}."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Unlock your vault using Face ID or a fingerprint"
-msgstr "Face ID বা ফিঙ্গারপ্রিন্ট ব্যবহার করে আপনার ভল্ট আনলক করুন"
+#~ msgid "Unlock your vault using Face ID or a fingerprint"
+#~ msgstr "Face ID বা ফিঙ্গারপ্রিন্ট ব্যবহার করে আপনার ভল্ট আনলক করুন"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint, instead of your master password."
@@ -7708,6 +7720,10 @@ msgstr "Face ID বা ফিঙ্গারপ্রিন্ট ব্যব�
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint."
 #~ msgstr "Face ID বা ফিঙ্গারপ্রিন্ট দিয়ে আপনার ভল্ট আনলক করুন।"
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Unlock your vault using your fingerprint or face"
+msgstr "ফিঙ্গারপ্রিন্ট বা মুখ ব্যবহার করে আপনার ভল্ট আনলক করুন"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Unlock your vault using your passcode"

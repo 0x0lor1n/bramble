@@ -105,6 +105,41 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+describe("BiometricSection where the OS doesn't name its biometric", () => {
+	// Android can't tell face from fingerprint, so it reports "biometric". Its copy mustn't borrow
+	// Apple's name for it.
+	beforeEach(() => {
+		h.biometryType = "biometric";
+	});
+
+	it("says fingerprint or face, never Face ID", () => {
+		mount("android");
+		expect(screen.getByText("Unlock your vault using your fingerprint or face")).toBeTruthy();
+		expect(
+			screen.getByText("Ask for your fingerprint or face as soon as the unlock screen appears."),
+		).toBeTruthy();
+		expect(document.body.textContent).not.toMatch(/Face ID/);
+	});
+
+	it("asks for one to be set up when the phone has none", () => {
+		h.biometricAvailable = false;
+		mount("android");
+		expect(
+			screen.getByText("Set up fingerprint or face unlock on this device to use this."),
+		).toBeTruthy();
+		expect(document.body.textContent).not.toMatch(/Face ID/);
+	});
+
+	it("says so where a passcode can't stand in for it", () => {
+		mount("desktop");
+		expect(
+			screen.getByText(
+				"Only your fingerprint or face can unlock. Adding or removing one turns this off.",
+			),
+		).toBeTruthy();
+	});
+});
+
 describe("BiometricSection passcode fallback", () => {
 	it("is not offered on Android", () => {
 		// Android's Keystore key is biometry-only already and cannot be told to accept the

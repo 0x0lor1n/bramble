@@ -1174,8 +1174,8 @@ msgstr "Solicita {brand} en cuanto aparece la pantalla de desbloqueo."
 #~ msgstr "Solicitar Face ID o una huella dactilar en cuanto aparezca la pantalla de desbloqueo, sin tocar."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
-msgstr "Solicita Face ID o una huella dactilar en cuanto aparece la pantalla de desbloqueo."
+#~ msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
+#~ msgstr "Solicita Face ID o una huella dactilar en cuanto aparece la pantalla de desbloqueo."
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 #~ msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens, with no tap."
@@ -1184,6 +1184,10 @@ msgstr "Solicita Face ID o una huella dactilar en cuanto aparece la pantalla de 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens."
 msgstr "Solicita Touch ID o Windows Hello en cuanto se abre Bramble."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Ask for your fingerprint or face as soon as the unlock screen appears."
+msgstr "Solicita la huella dactilar o el rostro en cuanto aparece la pantalla de desbloqueo."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Ask for your passcode as soon as the unlock screen appears, with no tap."
@@ -4661,8 +4665,8 @@ msgstr "Solo {brand} puede desbloquear. Añadir o eliminar un rostro o una huell
 #~ msgstr "Solo Face ID o una huella dactilar pueden desbloquear. Si añade o elimina un rostro o una huella dactilar, esta opción se desactivará y deberá volver a activarla con su contraseña maestra."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
-msgstr "Solo Face ID o una huella dactilar puede desbloquear. Añadir o eliminar un rostro o una huella dactilar desactiva esta opción."
+#~ msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
+#~ msgstr "Solo Face ID o una huella dactilar puede desbloquear. Añadir o eliminar un rostro o una huella dactilar desactiva esta opción."
 
 #. placeholder {0}: descriptor.label
 #: packages/core/src/app/screens/Settings/components/AliasSection.tsx
@@ -4684,6 +4688,10 @@ msgstr "Solo este dispositivo"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Only your Apple Watch can unlock."
 msgstr "Solo su Apple Watch puede desbloquear."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Only your fingerprint or face can unlock. Adding or removing one turns this off."
+msgstr "Solo su huella dactilar o su rostro puede desbloquear. Añadir o eliminar uno desactiva esta opción."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Only your passcode can unlock. Adding or removing a face or fingerprint turns this off, and you'll re-enable it with your master password."
@@ -6009,8 +6017,12 @@ msgid "Set up aliases"
 msgstr "Configurar alias"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Set up Face ID or a fingerprint on this device to use this."
-msgstr "Configurar Face ID o una huella dactilar en este dispositivo para usar esta función."
+#~ msgid "Set up Face ID or a fingerprint on this device to use this."
+#~ msgstr "Configurar Face ID o una huella dactilar en este dispositivo para usar esta función."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up fingerprint or face unlock on this device to use this."
+msgstr "Configurar el desbloqueo por huella dactilar o rostro en este dispositivo para usar esta función."
 
 #. placeholder {0}: shell.appName
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -7710,8 +7722,8 @@ msgstr "Desbloquee su caja fuerte con {brand}"
 #~ msgstr "Desbloquee su caja fuerte con {name}."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Unlock your vault using Face ID or a fingerprint"
-msgstr "Desbloquee su caja fuerte con Face ID o una huella dactilar"
+#~ msgid "Unlock your vault using Face ID or a fingerprint"
+#~ msgstr "Desbloquee su caja fuerte con Face ID o una huella dactilar"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint, instead of your master password."
@@ -7720,6 +7732,10 @@ msgstr "Desbloquee su caja fuerte con Face ID o una huella dactilar"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint."
 #~ msgstr "Desbloquear la caja fuerte con Face ID o una huella dactilar."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Unlock your vault using your fingerprint or face"
+msgstr "Desbloquee su caja fuerte con su huella dactilar o su rostro"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Unlock your vault using your passcode"

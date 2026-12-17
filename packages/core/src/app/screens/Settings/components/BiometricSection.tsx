@@ -44,7 +44,7 @@ export function BiometricSection() {
 	if (!biometricSupported) return null;
 
 	// Track the enrolled modality. Android can't tell face from fingerprint, so it
-	// reports "biometric" and we keep the generic "Face ID or a fingerprint" copy;
+	// reports "biometric" and gets the generic "fingerprint or face" copy;
 	// iOS reports "passcode" when nothing is enrolled but the gate still opens.
 	const title = (
 		{
@@ -148,12 +148,12 @@ export function BiometricSection() {
 		? say(
 				t`Set up ${brand} on this device to use this.`,
 				t`Set up a passcode on this device to use this.`,
-				t`Set up Face ID or a fingerprint on this device to use this.`,
+				t`Set up fingerprint or face unlock on this device to use this.`,
 			)
 		: say(
 				t`Unlock your vault using ${brand}`,
 				t`Unlock your vault using your passcode`,
-				t`Unlock your vault using Face ID or a fingerprint`,
+				t`Unlock your vault using your fingerprint or face`,
 			);
 
 	// The passcode form is unreachable here (the row only renders with a biometric enrolled), but
@@ -165,7 +165,7 @@ export function BiometricSection() {
 			: say(
 					t`Only ${brand} can unlock. Adding or removing a face or fingerprint turns this off.`,
 					t`Only your passcode can unlock. Adding or removing a face or fingerprint turns this off.`,
-					t`Only Face ID or a fingerprint can unlock. Adding or removing one turns this off.`,
+					t`Only your fingerprint or face can unlock. Adding or removing one turns this off.`,
 				);
 
 	return (
@@ -236,7 +236,7 @@ export function BiometricSection() {
 					subtitle={say(
 						t`Ask for ${brand} as soon as the unlock screen appears.`,
 						t`Ask for your passcode as soon as the unlock screen appears.`,
-						t`Ask for Face ID or a fingerprint as soon as the unlock screen appears.`,
+						t`Ask for your fingerprint or face as soon as the unlock screen appears.`,
 					)}
 				>
 					<Toggle
