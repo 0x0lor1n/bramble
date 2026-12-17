@@ -543,6 +543,20 @@ describe("affordance: the in-field mark", () => {
 	});
 });
 
+describe("affordance: switching fields through the menu", () => {
+	// The menu can lie over another field. A click on a row there switches fields only where that
+	// field shows a mark: a code's later boxes have none, and a pick over them must stay a pick.
+	it("has a switch zone only on a field that carries a mark", () => {
+		const marked = input();
+		const bare = input();
+		mod.affordance.show(marked);
+		const x = FIELD_BOX.right - 6 - 14;
+		const y = FIELD_BOX.top + 20;
+		expect(mod.affordance.isMarkSwitchZone(marked, x, y)).toBe(true);
+		expect(mod.affordance.isMarkSwitchZone(bare, x, y)).toBe(false);
+	});
+});
+
 describe("affordance: the pick chip", () => {
 	it("shows the entry name", () => {
 		const field = input();

@@ -951,8 +951,12 @@ function isMarkZone(target: HTMLInputElement, x: number, y: number): boolean {
 }
 
 /** The mark's zone on a field the menu covers. A click on a row there switches the menu to the
- *  field; the row's own open button keeps its click (content.ts `onOpenEntry`). */
+ *  field; the row's own open button keeps its click (content.ts `onOpenEntry`). A field without a
+ *  drawn mark has no zone: there is nothing there to click (a code's later boxes, the quiet
+ *  modes), so a click on the row over it is a pick. */
 function isMarkSwitchZone(target: HTMLInputElement, x: number, y: number): boolean {
+	const mark = marks.get(target);
+	if (!mark?.wanted || !markAllowed || !mark.shown) return false;
 	const rect = target.getBoundingClientRect();
 	const rtl = getComputedStyle(target).direction === "rtl";
 	// The menu covers the field here; reuse the inset the mark was last drawn at rather than
