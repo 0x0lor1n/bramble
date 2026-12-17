@@ -18,6 +18,10 @@ msgstr ""
 msgid "…and {0} more"
 msgstr "…et {0} autres"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "(risk accepted)"
+msgstr "(risque accepté)"
+
 #. placeholder {0}: outcome.unstorable
 #: packages/core/src/app/screens/Restore/RestoreShell.tsx
 msgid "{0, plural, one {# attachment can't be stored on this device yet. Keep the backup file.} other {# attachments can't be stored on this device yet. Keep the backup file.}}"
@@ -1170,8 +1174,8 @@ msgstr "Demande {brand} dès que l'écran de déverrouillage apparaît."
 #~ msgstr "Demander Face ID ou une empreinte digitale dès l’affichage de l’écran de déverrouillage, sans appui."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
-msgstr "Demande Face ID ou une empreinte digitale dès que l'écran de déverrouillage apparaît."
+#~ msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
+#~ msgstr "Demande Face ID ou une empreinte digitale dès que l'écran de déverrouillage apparaît."
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 #~ msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens, with no tap."
@@ -1180,6 +1184,10 @@ msgstr "Demande Face ID ou une empreinte digitale dès que l'écran de déverrou
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens."
 msgstr "Demande Touch ID ou Windows Hello dès que Bramble s'ouvre."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Ask for your fingerprint or face as soon as the unlock screen appears."
+msgstr "Demande votre empreinte digitale ou votre visage dès que l'écran de déverrouillage apparaît."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Ask for your passcode as soon as the unlock screen appears, with no tap."
@@ -4662,8 +4670,8 @@ msgstr "Seul {brand} peut déverrouiller. L’ajout ou la suppression d’un vis
 #~ msgstr "Seuls Face ID ou une empreinte digitale peuvent déverrouiller. L’ajout ou la suppression d’un visage ou d’une empreinte digitale désactive cette option ; vous devrez la réactiver avec votre mot de passe principal."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
-msgstr "Seul Face ID ou une empreinte digitale peut déverrouiller. L’ajout ou la suppression d’un visage ou d’une empreinte digitale désactive cette option."
+#~ msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
+#~ msgstr "Seul Face ID ou une empreinte digitale peut déverrouiller. L’ajout ou la suppression d’un visage ou d’une empreinte digitale désactive cette option."
 
 #. placeholder {0}: descriptor.label
 #: packages/core/src/app/screens/Settings/components/AliasSection.tsx
@@ -4685,6 +4693,10 @@ msgstr "Cet appareil uniquement"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Only your Apple Watch can unlock."
 msgstr "Seule votre Apple Watch peut déverrouiller."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Only your fingerprint or face can unlock. Adding or removing one turns this off."
+msgstr "Seule votre empreinte digitale ou votre visage peut déverrouiller. L'ajout ou la suppression de l'un d'eux désactive cette option."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Only your passcode can unlock. Adding or removing a face or fingerprint turns this off, and you'll re-enable it with your master password."
@@ -5565,8 +5577,8 @@ msgid "Review what we found in your {0} export"
 msgstr "Examinez ce que nous avons trouvé dans l'exportation {0}"
 
 #: packages/core/src/app/entry-modes/login.tsx
-msgid "Risk accepted"
-msgstr "Risque accepté"
+#~ msgid "Risk accepted"
+#~ msgstr "Risque accepté"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -6010,8 +6022,12 @@ msgid "Set up aliases"
 msgstr "Configurer les alias"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Set up Face ID or a fingerprint on this device to use this."
-msgstr "Configurer Face ID ou une empreinte digitale sur cet appareil pour utiliser cette option."
+#~ msgid "Set up Face ID or a fingerprint on this device to use this."
+#~ msgstr "Configurer Face ID ou une empreinte digitale sur cet appareil pour utiliser cette option."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up fingerprint or face unlock on this device to use this."
+msgstr "Configurer le déverrouillage par empreinte digitale ou reconnaissance faciale sur cet appareil pour utiliser cette option."
 
 #. placeholder {0}: shell.appName
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -7727,8 +7743,8 @@ msgstr "Déverrouillez votre coffre à l’aide de {brand}"
 #~ msgstr "Déverrouillez votre coffre à l’aide de {name}."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Unlock your vault using Face ID or a fingerprint"
-msgstr "Déverrouillez votre coffre à l’aide de Face ID ou d’une empreinte digitale"
+#~ msgid "Unlock your vault using Face ID or a fingerprint"
+#~ msgstr "Déverrouillez votre coffre à l’aide de Face ID ou d’une empreinte digitale"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint, instead of your master password."
@@ -7737,6 +7753,10 @@ msgstr "Déverrouillez votre coffre à l’aide de Face ID ou d’une empreinte 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint."
 #~ msgstr "Déverrouiller votre coffre-fort avec Face ID ou une empreinte digitale."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Unlock your vault using your fingerprint or face"
+msgstr "Déverrouillez votre coffre à l'aide de votre empreinte digitale ou de votre visage"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Unlock your vault using your passcode"

@@ -228,6 +228,11 @@ export interface CryptoAdapter {
 	verifyWebauthnSlot(input: VerifyWebauthnSlotInput): Promise<boolean>;
 
 	encryptEntry(plaintextJson: string): Promise<EncryptedPayload>;
+	// Encrypt many entries in one call, in the same order. Every save re-encrypts the whole vault,
+	// so a platform whose encrypt is a round trip away (the extension's crypto host) has this; one
+	// round trip per entry took over a second for 2000 logins. Without it a save calls
+	// `encryptEntry` per entry.
+	encryptEntries?(plaintextJsons: string[]): Promise<EncryptedPayload[]>;
 	decryptEntry(payload: EncryptedPayload): Promise<string>;
 	// Decrypt many entries in one call. On the extension this is a single offscreen
 	// round-trip (vs one per entry), which dominates open time on large vaults.

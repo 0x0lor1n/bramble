@@ -1350,14 +1350,16 @@ consistent and simply describe the wrong software. `--universal` builds both arc
 `.sig`, because publishing one would leave a release that looks complete while updating silently
 fails for everyone.
 
-**`latest.json` is served from `https://bramble.sh/desktop/latest.json`, not the GitHub release.**
+**`latest.json` is a committed file, not a GitHub release asset.**
 GitHub's `/releases/latest` means the newest release of ANY target, and this repo ships chromium,
 firefox and android out of the same tag namespace — the endpoint resolved to `1.11.3-firefox` and
 404'd. Even once a desktop release carried the manifest, the next extension release would take the
-pointer back and silently break update checks for every install. The website is a stable https URL
-under our control, so the release writes `website/public/desktop/latest.json` and the Pages deploy
-publishes it. The endpoint is compiled into every shipped binary, so this had to be settled before
-the first release rather than after.
+pointer back and silently break update checks for every install. So the release writes
+`updates/desktop/latest.json` and commits it to `main`. Up to 0.27.0 the app read it from
+bramble.sh; since then it reads the file from `main` on raw.githubusercontent.com, so we can't
+answer one install differently (docs/update-transparency.md), and bramble.sh keeps serving a copy
+for the older installs. The endpoint is compiled into every shipped binary, so each move has to
+keep the old URL answering.
 
 The archive URLs inside the manifest still point at the GitHub release assets for the
 `<version>-desktop` tag; only the manifest itself moved.

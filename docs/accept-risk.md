@@ -122,9 +122,8 @@ At risk:
 
 ```
 Password                          ••••••••••••   [copy] [Aa] [eye]
-Weak password                                         (warning)
+Weak password                                   Accept risk   (warning; small link)
 Another login uses this password                      (warning, link)
-Accept risk                                           (link button)
 Checked for breaches 3 days ago                       (muted)
 ```
 
@@ -132,21 +131,22 @@ Accepted:
 
 ```
 Password                          ••••••••••••   [copy] [Aa] [eye]
-Weak password                                         (muted)
-Another login uses this password                      (muted, still a link)
-In a known data breach                                (muted)
-Risk accepted · Warn me again                         (muted + link)
+Weak password (risk accepted)                 Warn me again   (muted; small link)
+Another login uses this password (risk accepted)      (muted, still a link)
+In a known data breach (risk accepted)                (muted)
 Checked for breaches 3 days ago                       (muted)
 ```
 
+- **Accept risk** and **Warn me again** are small links on the right of the
+  first line, so the next line keeps the full width.
 - **Accept risk** accepts every warning the login has right now and stores the
   current password's fingerprint.
 - The red "This password appeared in a known data breach." alert at the top
   goes away once the breach is accepted; the muted **In a known data breach**
   line under Password takes its place, so the fact is still on the login.
 - Partly accepted (say weak accepted, breach found since): the accepted lines
-  are muted, the new one keeps its warning colour and the alert, and **Accept
-  risk** shows again. Using it adds the new kind.
+  are muted with **(risk accepted)**, the new one keeps its warning colour and
+  the alert, and **Accept risk** shows again. Using it adds the new kind.
 - **Warn me again** removes the field.
 
 ### Many logins
@@ -242,7 +242,7 @@ is to open it.
 
 ### UI strings
 
-New: **Accept risk**, **Risk accepted**, **Warn me again**, **In a known data
+New: **Accept risk**, **(risk accepted)**, **Warn me again**, **In a known data
 breach**, and for the bulk dialog **Accept risk for # logins?** (plural),
 **They no longer count as at risk.** and the busy label **Accepting…**.
 

@@ -14,9 +14,9 @@ here: the help center, the account page, the legal pages, and the endpoints that
 
 - Every URL stays exactly as it is today. Nothing changes for visitors, shipped apps, App Store
   listings, help links or search engines.
-- The update channel (`/desktop/latest.json`) and everything else the apps call is served from
-  this repo, through code that's in this repo, so anyone can check where it comes from
-  ([update-transparency.md](update-transparency.md)).
+- Everything the apps call is served from this repo, through code that's in this repo, so anyone
+  can check where it comes from. The update manifests are read from GitHub, with copies here for
+  older installs ([update-transparency.md](update-transparency.md)).
 - Release gates and `?ff=` flags keep working on both halves.
 
 ## Non-goals
@@ -54,8 +54,8 @@ depend on redirects forever.
 | This repo (`website/`, Pages project `bramble-website`) | Private repo (new Pages project `bramble-marketing`) |
 |---|---|
 | `/docs/**`, `/account/**`, `/privacy`, `/support`, `/transparency`, `/audit`, `/code-signing` | `/`, `/mailbox`, `/donate`, `/ethos` |
-| `functions/**`: `/ios/*`, `/android/*`, `/whats-new/*`, `/api/*`, `/latest/*` | `/blog/**`, `/rss.xml`, `/blog/releases.json` |
-| `/desktop/*` (the static `public/desktop/latest.json`), `public/.well-known/**`, `public/diagnose-linux.sh` | `public/qr/`, `public/blog-media/`, `public/funding.json` |
+| `functions/**`: `/ios/*`, `/whats-new/*`, `/api/*`, `/latest/*` | `/blog/**`, `/rss.xml`, `/blog/releases.json` |
+| `/desktop/latest.json`, `/android/latest.json` (copies of `updates/`), `public/.well-known/**`, `public/diagnose-linux.sh` | `public/qr/`, `public/blog-media/`, `public/funding.json` |
 | | favicon, icons, `site.webmanifest`, `robots.txt` |
 | the router, `services/site-router/` | |
 

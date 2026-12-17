@@ -15,6 +15,12 @@ export function passwordFingerprint(password: string): string {
 	return bytesToHex(sha256(new TextEncoder().encode(password)));
 }
 
+/** The fingerprint a remembered strength score keeps. Every login has one, so it is short: enough
+ *  to tell the password changed, and less of a hash to hold. */
+export function strengthFingerprint(password: string): string {
+	return passwordFingerprint(password).slice(0, 16);
+}
+
 const NONE: ReadonlySet<LoginRisk> = new Set();
 
 /** By entry object: an edit makes a new one, and a lock drops them all. */

@@ -149,7 +149,10 @@ build_android() {
   fi
   rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
   echo "==> cargo ndk build --release (arm64-v8a, armeabi-v7a, x86_64, x86)"
-  ( cd "$crate" && cargo ndk \
+  # Phones with 16 KB pages also need RELRO to end on 16 KB, and lld ends it on the common page
+  # size. cargo-ndk sets only max-page-size, so without this the .so loaded there by luck.
+  # With --target, cargo keeps RUSTFLAGS off the host build scripts.
+  ( cd "$crate" && RUSTFLAGS="$RUSTFLAGS -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384" cargo ndk \
       -t arm64-v8a -t armeabi-v7a -t x86_64 -t x86 \
       -o "$out/android/jniLibs" \
       build --locked --release $ffi_android --lib )

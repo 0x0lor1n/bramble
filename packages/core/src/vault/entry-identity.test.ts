@@ -41,6 +41,11 @@ describe("entryContentKey", () => {
 		expect(entryContentKey(used)).toBe(entryContentKey(login()));
 	});
 
+	it("ignores a remembered strength score", () => {
+		const strength = { score: 1 as const, fingerprint: "f" };
+		expect(entryContentKey(stored(login({ strength })))).toBe(entryContentKey(login()));
+	});
+
 	// Accepting a risk is a decision made in the vault; no import file carries one.
 	it("ignores accepted risks", () => {
 		const riskAccepted = { kinds: ["weak" as const], fingerprint: "f", at: 1 };

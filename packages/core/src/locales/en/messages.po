@@ -18,6 +18,10 @@ msgstr ""
 msgid "…and {0} more"
 msgstr "…and {0} more"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "(risk accepted)"
+msgstr "(risk accepted)"
+
 #. placeholder {0}: outcome.unstorable
 #: packages/core/src/app/screens/Restore/RestoreShell.tsx
 msgid "{0, plural, one {# attachment can't be stored on this device yet. Keep the backup file.} other {# attachments can't be stored on this device yet. Keep the backup file.}}"
@@ -1174,8 +1178,8 @@ msgstr "Ask for {brand} as soon as the unlock screen appears."
 #~ msgstr "Ask for Face ID or a fingerprint as soon as the unlock screen appears, with no tap."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
-msgstr "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
+#~ msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
+#~ msgstr "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 #~ msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens, with no tap."
@@ -1184,6 +1188,10 @@ msgstr "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens."
 msgstr "Ask for Touch ID or Windows Hello as soon as Bramble opens."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Ask for your fingerprint or face as soon as the unlock screen appears."
+msgstr "Ask for your fingerprint or face as soon as the unlock screen appears."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Ask for your passcode as soon as the unlock screen appears, with no tap."
@@ -4678,8 +4686,8 @@ msgstr "Only {brand} can unlock. Adding or removing a face or fingerprint turns 
 #~ msgstr "Only Face ID or a fingerprint can unlock. Adding or removing a face or fingerprint turns this off, and you'll re-enable it with your master password."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
-msgstr "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
+#~ msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
+#~ msgstr "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
 
 #. placeholder {0}: descriptor.label
 #: packages/core/src/app/screens/Settings/components/AliasSection.tsx
@@ -4701,6 +4709,10 @@ msgstr "Only this device"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Only your Apple Watch can unlock."
 msgstr "Only your Apple Watch can unlock."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Only your fingerprint or face can unlock. Adding or removing one turns this off."
+msgstr "Only your fingerprint or face can unlock. Adding or removing one turns this off."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Only your passcode can unlock. Adding or removing a face or fingerprint turns this off, and you'll re-enable it with your master password."
@@ -5581,8 +5593,8 @@ msgid "Review what we found in your {0} export"
 msgstr "Review what we found in your {0} export"
 
 #: packages/core/src/app/entry-modes/login.tsx
-msgid "Risk accepted"
-msgstr "Risk accepted"
+#~ msgid "Risk accepted"
+#~ msgstr "Risk accepted"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -6026,8 +6038,12 @@ msgid "Set up aliases"
 msgstr "Set up aliases"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Set up Face ID or a fingerprint on this device to use this."
-msgstr "Set up Face ID or a fingerprint on this device to use this."
+#~ msgid "Set up Face ID or a fingerprint on this device to use this."
+#~ msgstr "Set up Face ID or a fingerprint on this device to use this."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up fingerprint or face unlock on this device to use this."
+msgstr "Set up fingerprint or face unlock on this device to use this."
 
 #. placeholder {0}: shell.appName
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -7751,8 +7767,8 @@ msgstr "Unlock your vault using {brand}"
 #~ msgstr "Unlock your vault using {name}."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Unlock your vault using Face ID or a fingerprint"
-msgstr "Unlock your vault using Face ID or a fingerprint"
+#~ msgid "Unlock your vault using Face ID or a fingerprint"
+#~ msgstr "Unlock your vault using Face ID or a fingerprint"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint, instead of your master password."
@@ -7761,6 +7777,10 @@ msgstr "Unlock your vault using Face ID or a fingerprint"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint."
 #~ msgstr "Unlock your vault using Face ID or a fingerprint."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Unlock your vault using your fingerprint or face"
+msgstr "Unlock your vault using your fingerprint or face"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Unlock your vault using your passcode"

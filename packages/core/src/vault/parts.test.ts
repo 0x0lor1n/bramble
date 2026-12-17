@@ -57,6 +57,18 @@ describe("parts", () => {
 		}
 	});
 
+	// A device's own work (a breach check, a strength score) is never an edit another device sees.
+	it("a breach result and a remembered strength aren't parts", () => {
+		const parts = partsOf(
+			login({
+				breach: { leaked: true, checkedAt: 1 },
+				strength: { score: 1, fingerprint: "f" },
+			}) as unknown as Entry,
+		);
+		expect(parts.has("breach")).toBe(false);
+		expect(parts.has("strength")).toBe(false);
+	});
+
 	it("a field named like a group is its own part, beside the group", () => {
 		const parts = partsOf({ ...login(), credential: "x" } as unknown as Entry);
 		expect(parts.get("credential")).toEqual({ username: "u", password: "p" });

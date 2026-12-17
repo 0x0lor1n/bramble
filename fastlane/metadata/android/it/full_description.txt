@@ -17,4 +17,4 @@ FUNZIONALITÀ
 - Backup crittografati facoltativi nella posizione di archiviazione scelta, come un bucket compatibile con S3 o un server WebDAV.
 
 PRIVACY
-Bramble è gratuito e open source (GPLv3) e non contiene telemetria. Non serve un account, tutta la crittografia avviene sul dispositivo e solo i dispositivi dell'utente possono leggere la cassaforte. L'unica richiesta che Bramble fa autonomamente è un controllo giornaliero degli aggiornamenti, che può essere disattivato nelle Impostazioni.
+Bramble è gratuito e open source (GPLv3) e non contiene telemetria. Non serve un account, tutta la crittografia avviene sul dispositivo e solo i dispositivi dell'utente possono leggere la cassaforte. L'unica richiesta che Bramble fa autonomamente è un controllo giornaliero degli aggiornamenti, che può essere disattivato nelle Impostazioni. L'installazione da F-Droid o Obtainium disattiva il controllo degli aggiornamenti integrato.

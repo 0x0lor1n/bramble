@@ -34,6 +34,7 @@ const NOT_PARTS = new Set<string>([
 	"updatedAt",
 	"lastUsedAt",
 	"breach",
+	"strength",
 	"passwordChangelog",
 	...PART_STAMP_FIELDS,
 	...ITEM_LISTS,

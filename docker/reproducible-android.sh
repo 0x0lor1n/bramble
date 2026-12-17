@@ -19,7 +19,7 @@ apt-get update -qq >/dev/null
 apt-get install -y -qq --no-install-recommends curl ca-certificates unzip xz-utils >/dev/null
 
 fetch() { # url, file, sha256
-	[ -s "$T/$2" ] || curl -fsSLo "$T/$2" "$1"
+	[ -s "$T/$2" ] || curl -fsSL --retry 3 -o "$T/$2" "$1"
 	echo "$3  $T/$2" | sha256sum -c - >/dev/null
 }
 # Temurin 21, as the runner's JAVA_HOME_21_X64.
@@ -63,6 +63,12 @@ pnpm install --frozen-lockfile >/dev/null
 pnpm run core:build
 pnpm run ffi:build:android
 pnpm --filter @vault/platform-mobile exec cap sync android
+# The wrapper tries services.gradle.org once, with a 10 s timeout, so fetch Gradle first and retry.
+for i in 1 2 3 4; do
+	clients/mobile/android/gradlew -p clients/mobile/android --version >/dev/null && break
+	[ "$i" -lt 4 ] || exit 1
+	sleep 20
+done
 # Two workers, Kotlin in-process, no file watching: under x86_64 emulation on Apple silicon, aapt2
 # daemons started side by side by many workers hung at startup, and Gradle waited on them for good.
 # None of this changes what is built.

@@ -22,7 +22,7 @@ import {
 import { harness, twoWindows, vaultDisk } from "./entry-mutations.harness";
 import { effectivePartStamps, PART_STAMP_FIELDS } from "./parts";
 import { MAX_PASSWORD_CHANGELOG } from "./password-changelog";
-import { acceptRisks } from "./risk-acceptance";
+import { acceptRisks, strengthFingerprint } from "./risk-acceptance";
 
 /** A written entry's stamps as combining reads them (own-stamp ones are left out on disk). */
 const eff = (e: Entry) => effectivePartStamps(e, { hlc: e.partStampsAt! });
@@ -135,7 +135,55 @@ const ENTRY_MUTATIONS: Mutation[] = [
 			return h.mutations.setBreaches(a, [{ id: a.entries[0]!.id, password: "p", breach }]);
 		},
 	],
+	[
+		"setStrengths",
+		async (h: ReturnType<typeof harness>, s: VaultEntries) => {
+			const a = await h.mutations.add(s, login("x"));
+			return h.mutations.setStrengths(a, [{ id: a.entries[0]!.id, password: "p", score: 1 }]);
+		},
+	],
 ];
+
+// A save re-encrypts every entry, so where an encrypt is a round trip (the extension's crypto host)
+// the whole vault goes in one call; one call per entry took over a second for 2000 logins.
+describe("a save's entry encryption", () => {
+	it("goes in one batch when the platform has one, each ciphertext under its own entry", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a"), login("b"), login("c")]);
+		const single = vi.spyOn(h.crypto, "encryptEntry");
+		const encryptEntries = vi.fn(async (jsons: string[]) =>
+			jsons.map((json) => ({ ciphertext: `ct:${json}`, iv: "iv", wrappedDek: "wd", dekIv: "di" })),
+		);
+		Object.assign(h.crypto, { encryptEntries });
+		const target = seeded.entries.find((e) => e.name === "b")!;
+		await h.mutations.setTags(seeded, [target.id], { add: ["work"] });
+
+		expect(encryptEntries).toHaveBeenCalledTimes(1);
+		expect(encryptEntries.mock.calls[0]![0]).toHaveLength(3);
+		expect(single).not.toHaveBeenCalled();
+		const { entries } = await h.mutations.readEntriesPayload();
+		for (const e of entries) {
+			const name = seeded.entries.find((s) => s.id === e.id)!.name;
+			expect(JSON.parse(e.ciphertext.slice(3)).name).toBe(name);
+		}
+	});
+
+	it("writes nothing when the batch answers for fewer entries than it was given", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a"), login("b")]);
+		const writes = h.writes();
+		Object.assign(h.crypto, {
+			encryptEntries: async (jsons: string[]) =>
+				jsons
+					.slice(1)
+					.map((json) => ({ ciphertext: `ct:${json}`, iv: "iv", wrappedDek: "wd", dekIv: "di" })),
+		});
+		await expect(
+			h.mutations.setTags(seeded, [seeded.entries[0]!.id], { add: ["work"] }),
+		).rejects.toThrow("encrypted 1 of 2 entries");
+		expect(h.writes()).toBe(writes);
+	});
+});
 
 describe("createEntryMutations", () => {
 	it("add stamps the new entry and writes once", async () => {
@@ -397,6 +445,41 @@ describe("createEntryMutations", () => {
 				{ id: moved, site, icon: ICON },
 				{ id: same, site, icon: ICON },
 				{ id: "gone", site, icon: ICON },
+			]),
+		).toBe(a);
+		expect(h.writes()).toBe(writes);
+	});
+
+	// A strength score is this device's own work, remembered so the next unlock needn't redo it:
+	// never an edit that syncs or outranks one.
+	it("setStrengths remembers each score with its password's fingerprint, keeping the stamp", async () => {
+		let t = 1000;
+		const h = harness(() => t);
+		const a = await h.mutations.add(empty(), login("a"));
+		const id = a.entries[0]!.id;
+		t = 9000;
+		const next = await h.mutations.setStrengths(a, [{ id, password: "p", score: 1 }]);
+		expect(next.entries[0]).toMatchObject({
+			strength: { score: 1, fingerprint: strengthFingerprint("p") },
+			updatedAt: 1000,
+		});
+		expect(compareHlc(next.stamps.get(id)!, a.stamps.get(id)!)).toBe(0);
+		const [onDisk] = (await h.mutations.readEntriesPayload()).entries;
+		expect(onDisk!.ciphertext).toContain('"strength":');
+	});
+
+	it("setStrengths writes nothing for a gone login, another type, a changed password or the same score", async () => {
+		const h = harness();
+		const seeded = await h.mutations.importMany(empty(), [login("a"), note("n")]);
+		const [loginId, noteId] = seeded.entries.map((e) => e.id) as [string, string];
+		const a = await h.mutations.setStrengths(seeded, [{ id: loginId, password: "p", score: 1 }]);
+		const writes = h.writes();
+		expect(
+			await h.mutations.setStrengths(a, [
+				{ id: "gone", password: "p", score: 1 },
+				{ id: noteId, password: "p", score: 1 },
+				{ id: loginId, password: "changed", score: 4 },
+				{ id: loginId, password: "p", score: 1 },
 			]),
 		).toBe(a);
 		expect(h.writes()).toBe(writes);

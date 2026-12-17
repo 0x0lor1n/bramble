@@ -54,6 +54,7 @@ import {
 	CryptoDecryptIndexSchema,
 	CryptoDecryptOuterSchema,
 	CryptoDecryptSchema,
+	CryptoEncryptBatchSchema,
 	CryptoEncryptOuterSchema,
 	CryptoEncryptSchema,
 	CryptoFileMetaSchema,
@@ -529,6 +530,12 @@ async function dispatchCrypto(a: CryptoAdapter, type: string, payload: unknown):
 			const p = CryptoEncryptSchema.parse(payload);
 			const w = (await getWasm()) as unknown as SyncVek;
 			return withVek(w, p.vekB64, (w) => w.encrypt_entry(p.plaintextJson));
+		}
+		case "CRYPTO_ENCRYPT_BATCH": {
+			// The whole save inside one withVek section: load the vek once, encrypt every entry.
+			const p = CryptoEncryptBatchSchema.parse(payload);
+			const w = (await getWasm()) as unknown as SyncVek;
+			return withVek(w, p.vekB64, (w) => p.plaintextJsons.map((json) => w.encrypt_entry(json)));
 		}
 		case "CRYPTO_DECRYPT": {
 			const p = CryptoDecryptSchema.parse(payload);

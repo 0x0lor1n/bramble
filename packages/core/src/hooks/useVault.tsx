@@ -67,6 +67,19 @@ export interface BreachResult {
 	breach: BreachStatus;
 }
 
+/** A strength score this device made, with the password it scored so a later edit isn't given it. */
+export interface StrengthResult {
+	id: string;
+	password: string;
+	score: StrengthScore;
+}
+
+/** A remembered strength score, for the password whose `strengthFingerprint` this is. */
+export interface RememberedStrength {
+	score: StrengthScore;
+	fingerprint: string;
+}
+
 /** The warnings to accept on a login, with the password they're for; none takes it off. */
 export interface RiskDecision {
 	id: string;
@@ -194,6 +207,9 @@ export interface LoginEntryData extends BaseEntryData {
 	password: string;
 	totp?: string;
 	breach?: BreachStatus;
+	/** This device's strength score, remembered so an unlock needn't score every password again.
+	 * Per device like `breach`; it counts only while its fingerprint matches the password. */
+	strength?: RememberedStrength;
 	/** Synced, unlike `breach`: a decision the owner made, not a device's own check. */
 	riskAccepted?: RiskAcceptance;
 	autofillEnabled?: boolean;
@@ -357,9 +373,10 @@ import {
 	syncKeyFor,
 } from "../sync/sync-keys";
 import type { FileTransferStatus } from "../sync/transport/blob-sync";
-import { base64ToBytes, bytesToBase64 } from "../util/bytes";
+import { base64ToBytes, bytesToBase64, sameBytes } from "../util/bytes";
 import { defaultDeviceLabel } from "../util/device-label";
 import { formatIn } from "../util/format-date";
+import type { StrengthScore } from "../util/password-strength";
 import { UserFacingError } from "../util/user-facing-error";
 import {
 	biometricUnlockFlow,
@@ -371,7 +388,6 @@ import {
 	wrapRecoverySlot as buildRecoverySlot,
 	buildVaultBytes,
 } from "../vault/build-vault";
-import { sameBytes } from "../vault/combine-into";
 import { createEntriesBlobStore } from "../vault/entries-blob";
 import {
 	conflictsOf,
@@ -700,6 +716,8 @@ export interface VaultActions {
 	touchEntry(id: string): Promise<void>;
 	/** Save breach check results in one write, without restamping (see `EntryMutations.setBreaches`). */
 	setEntriesBreach(results: readonly BreachResult[]): Promise<void>;
+	/** Remember strength scores in one write, without restamping (see `EntryMutations.setStrengths`). */
+	setEntriesStrength(results: readonly StrengthResult[]): Promise<void>;
 	/** Save fetched icons in one write (see `EntryMutations.setIcons`). */
 	setEntriesIcon(results: readonly IconResult[]): Promise<void>;
 	/** The entry's sibling versions, decrypted, newest first. */
@@ -2398,6 +2416,11 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 			commitEntries(await mutations.setBreaches(snapshotEntries(), results)),
 		[mutations, snapshotEntries, commitEntries],
 	);
+	const setEntriesStrength = useCallback(
+		async (results: readonly StrengthResult[]) =>
+			commitEntries(await mutations.setStrengths(snapshotEntries(), results)),
+		[mutations, snapshotEntries, commitEntries],
+	);
 	const setEntriesIcon = useCallback(
 		async (results: readonly IconResult[]) =>
 			commitEntries(await mutations.setIcons(snapshotEntries(), results)),
@@ -3943,6 +3966,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 			setEntriesAcceptedRisks,
 			touchEntry,
 			setEntriesBreach,
+			setEntriesStrength,
 			setEntriesIcon,
 			readConflictVersions,
 			resolveConflict,
@@ -4013,6 +4037,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 			setEntriesAcceptedRisks,
 			touchEntry,
 			setEntriesBreach,
+			setEntriesStrength,
 			setEntriesIcon,
 			readConflictVersions,
 			resolveConflict,

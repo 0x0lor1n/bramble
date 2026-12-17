@@ -8,6 +8,7 @@ import { expect, PW, pairWithPhone, reopenMobile, test } from "./fixtures";
 // version 4).
 
 const NAME = "Door code";
+const ACCEPTED = "Weak password (risk accepted)";
 
 /** A login whose password is weak, so it has a warning to accept. */
 async function addWeakLogin(page: Page): Promise<void> {
@@ -28,7 +29,7 @@ async function addWeakLogin(page: Page): Promise<void> {
 async function acceptRisk(page: Page): Promise<void> {
 	await openEntry(page, NAME);
 	await page.getByRole("button", { name: "Accept risk" }).click();
-	await expect(page.getByText("Risk accepted")).toBeVisible();
+	await expect(page.getByText(ACCEPTED, { exact: true })).toBeVisible();
 }
 
 test("an accept on one device shows on the other, and Warn me again comes back", async ({
@@ -41,14 +42,14 @@ test("an accept on one device shows on the other, and Warn me again comes back",
 
 	await acceptRisk(popup);
 	await openEntry(mobile.page, NAME);
-	await expect(mobile.page.getByText("Risk accepted")).toBeVisible({ timeout: 90_000 });
+	await expect(mobile.page.getByText(ACCEPTED, { exact: true })).toBeVisible({ timeout: 90_000 });
 
 	await mobile.page.getByRole("button", { name: "Warn me again" }).click();
 	await expect(mobile.page.getByRole("button", { name: "Accept risk" })).toBeVisible();
 	await expect(popup.getByRole("button", { name: "Accept risk" })).toBeVisible({
 		timeout: 90_000,
 	});
-	await expect(popup.getByText("Risk accepted")).toBeHidden();
+	await expect(popup.getByText(ACCEPTED, { exact: true })).toBeHidden();
 });
 
 test("both devices accepting apart is never a conflict", async ({ ext, mobile }) => {
@@ -58,7 +59,7 @@ test("both devices accepting apart is never a conflict", async ({ ext, mobile })
 
 	// Neither hears the other: the phone's page is closed while the laptop accepts and locks
 	// (locking stops its sync), then the phone comes back and accepts while the laptop is locked.
-	// Each also edits a field of its own: both accepts read "Risk accepted" before they meet, so
+	// Each also edits a field of its own: both accepts read "(risk accepted)" before they meet, so
 	// only both edits on both devices show that they have.
 	await mobile.page.close();
 	await editEntry(popup, NAME, { username: "from-the-laptop" });
@@ -73,6 +74,6 @@ test("both devices accepting apart is never a conflict", async ({ ext, mobile })
 	await expectCombined([popup, mobile.page], NAME, [
 		"from-the-laptop",
 		"from the phone",
-		"Risk accepted",
+		"Warn me again",
 	]);
 });

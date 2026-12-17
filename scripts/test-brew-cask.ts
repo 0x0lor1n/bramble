@@ -30,7 +30,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const IMAGE = "homebrew/brew:latest";
 const CASK = "clients/desktop/homebrew/bramble.rb";
 const SCRIPT = "e2e/brew/cask-test.sh";
-const MANIFEST = "website/public/desktop/latest.json";
+const MANIFEST = "updates/desktop/latest.json";
 
 // Only the container path needs Docker, and a Mac with brew never takes it.
 const nativeBrew = process.platform === "darwin" && hasBrew();

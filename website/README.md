@@ -55,9 +55,9 @@ URLs) and redirects the legacy `bramble.sh/privacy.html` /
 
 ## Version endpoints
 
-- `/desktop/latest.json`: the desktop updater manifest, a static file the release writes.
-- `/android/latest.json`: the newest Android release (version, `pub_date`, APK `url`, `sha256`,
-  `size`, `release_url`), from GitHub (`functions/android/`).
+- `/desktop/latest.json` and `/android/latest.json`: copies of `updates/*/latest.json`, made at
+  build time (`astro.config.mjs`) for installs from before the apps read them from GitHub
+  (updates/README.md).
 - `/ios/latest.json`: the version live on the App Store (version, `pub_date`, `notes`, `url`,
   `minimum_os`), from Apple's lookup API (`functions/ios/`). A build in TestFlight or review is
   not live, so it doesn't show here.

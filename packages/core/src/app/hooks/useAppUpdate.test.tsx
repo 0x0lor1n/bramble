@@ -76,7 +76,9 @@ describe("useAppUpdate", () => {
 	it("offers the APK on Android when a newer version is out", async () => {
 		await mount("android", "0.29.0 (99)");
 		expect(fetchMock).toHaveBeenCalledOnce();
-		expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bramble.sh/android/latest.json");
+		expect(fetchMock.mock.calls[0]?.[0]).toBe(
+			"https://raw.githubusercontent.com/bramble-sh/bramble/main/updates/android/latest.json",
+		);
 		expect(screen.getByText("Version 0.30.0 is available")).toBeTruthy();
 		expect(updateLink()).toHaveProperty("href", APK);
 		expect(updateLink()?.getAttribute("target")).toBe("_blank");

@@ -39,6 +39,7 @@ const METADATA_KEYS = new Set<string>([
 	"archivedAt",
 	"tags",
 	"breach",
+	"strength",
 	"riskAccepted",
 	"passwordChangelog",
 	...PART_STAMP_FIELDS,

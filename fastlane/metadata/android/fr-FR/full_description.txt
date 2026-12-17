@@ -17,4 +17,4 @@ FONCTIONNALITÉS
 - Sauvegardes chiffrées optionnelles vers le stockage de votre choix, comme un compartiment compatible S3 ou un serveur WebDAV.
 
 CONFIDENTIALITÉ
-Bramble est gratuit et open source (GPLv3) et ne contient aucune télémétrie. Vous n’avez pas besoin de compte, tout le chiffrement se fait sur votre appareil et seuls vos appareils peuvent lire votre coffre-fort. La seule requête que Bramble effectue de lui-même est une vérification quotidienne des mises à jour, que vous pouvez désactiver dans les Paramètres.
+Bramble est gratuit et open source (GPLv3) et ne contient aucune télémétrie. Vous n’avez pas besoin de compte, tout le chiffrement se fait sur votre appareil et seuls vos appareils peuvent lire votre coffre-fort. La seule requête que Bramble effectue de lui-même est une vérification quotidienne des mises à jour, que vous pouvez désactiver dans les Paramètres. L’installation depuis F-Droid ou Obtainium désactive la vérification des mises à jour intégrée.

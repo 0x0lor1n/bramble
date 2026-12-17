@@ -171,6 +171,22 @@ describe("file ops through the seam", () => {
 	});
 });
 
+describe("a save's batch encrypt through the seam", () => {
+	it("injects the vault's vek, as for a single entry", async () => {
+		const client = await import("./offscreen-client");
+		client.setInProcessSyncBridge(bridge);
+		await client.sendToOffscreen({
+			type: "CRYPTO_ENCRYPT_BATCH",
+			vaultId: "v1",
+			payload: { plaintextJsons: ["a"] },
+		});
+		expect(host.handleHostMessage).toHaveBeenCalledWith("CRYPTO_ENCRYPT_BATCH", {
+			plaintextJsons: ["a"],
+			vekB64: "vek:v1",
+		});
+	});
+});
+
 // Mailbox crypto runs under one vault's key, the one the op is tagged with, never whichever vault
 // is active; the seam injects it and the offscreen loads it in the same synchronous section.
 describe("mailbox ops through the seam", () => {

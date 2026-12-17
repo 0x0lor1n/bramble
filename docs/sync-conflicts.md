@@ -265,7 +265,9 @@ replaced it, not when the versions combined). A different `type` on the two side
 conflict, unless the two differ only in which recovery codes are marked used; then every mark is
 kept (rules version 3, [custom-fields.md](custom-fields.md)). A login's `riskAccepted` changed on
 both devices never conflicts: the later change wins (rules version 4,
-[accept-risk.md](accept-risk.md)).
+[accept-risk.md](accept-risk.md)). A login's remembered `strength` score, like its `breach` result,
+is this device's own work and not a part, so it never conflicts either; whichever version comes
+first carries it, and it counts only while its fingerprint matches the password (rules version 5).
 
 ### Part stamps
 

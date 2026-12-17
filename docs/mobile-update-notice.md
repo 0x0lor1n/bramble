@@ -7,8 +7,10 @@ apps cannot, so they only say a newer version exists and point at it. Code:
 ## What it does
 
 - When the vault list appears and the last answered check is a day old, the app fetches
-  `https://bramble.sh/ios/latest.json` or `https://bramble.sh/android/latest.json` (Pages Functions,
-  see `website/README.md`). The request has no cookies and carries nothing from the vault or device.
+  `https://bramble.sh/ios/latest.json` (a Pages Function that asks Apple, see `website/README.md`)
+  or, on Android, `updates/android/latest.json` from `main` on raw.githubusercontent.com, which the
+  release commits once the APK is public (updates/README.md). The request has no cookies and carries
+  nothing from the vault or device.
 - The saved time of that check is the only timer: both systems suspend the app in the background, and
   it can stay in memory for weeks without a fresh start. Coming to the foreground is not a trigger. A
   failed check waits an hour, so being offline does not cost a request on every visit to the list.

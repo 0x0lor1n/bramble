@@ -66,8 +66,4 @@ export function memoryBlobStore() {
 }
 
 /** Byte equality without a deep-equal walk, which is slow enough on megabytes to time a test out. */
-export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
-	if (a.length !== b.length) return false;
-	for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-	return true;
-}
+export { sameBytes } from "../util/bytes";

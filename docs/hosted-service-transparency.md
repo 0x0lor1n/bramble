@@ -35,11 +35,12 @@ the router, what it hands out.
   and for at most a day. A changed Worker could keep the messages, or log which addresses meet in
   which room.
 - **The site router** passes every request for bramble.sh to one of two Pages projects
-  (docs/website-split.md) and keeps nothing. That includes the desktop update channel
-  (`/desktop/latest.json`), the apps' update checks and the account page. A changed Worker could
-  log who visits or checks for updates, or answer one person differently: hold an update back
-  (it can't get an unlogged build installed, docs/update-transparency.md), or serve the
-  account page or any page with other code on the domain the apps use for passkeys and security keys.
+  (docs/website-split.md) and keeps nothing. That includes the iPhone app's update check, the
+  update checks of desktop and Android installs from before they read GitHub (updates/README.md),
+  and the account page. A changed Worker could log who visits or checks for updates, or answer one
+  person differently: hold an update back from an older install (it can't get an unlogged desktop
+  build installed, docs/update-transparency.md), or serve the account page or any page with other
+  code on the domain the apps use for passkeys and security keys.
 
 ## How a deploy works
 

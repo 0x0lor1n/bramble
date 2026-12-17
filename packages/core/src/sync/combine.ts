@@ -38,8 +38,8 @@ export const COMBINE_CONCURRENT_EDITS = true;
 /** The combine rules' version; a newer one's result descends from an older one's. 2: an icon
  *  changed on both sides never conflicts (chooseIcon). 3: custom fields that differ only in which
  *  recovery codes are marked used combine (combineUsedMarks). 4: accepted risks changed on both
- *  sides never conflict (chooseLater). */
-export const COMBINE_RULES_VERSION = 4;
+ *  sides never conflict (chooseLater). 5: a remembered strength score is not a part. */
+export const COMBINE_RULES_VERSION = 5;
 
 /** One version of an entry, sealed and decrypted. */
 export interface Sibling {

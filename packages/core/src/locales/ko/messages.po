@@ -18,6 +18,10 @@ msgstr ""
 msgid "…and {0} more"
 msgstr "… 외 {0}개 더"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "(risk accepted)"
+msgstr "(위험 수락됨)"
+
 #. placeholder {0}: outcome.unstorable
 #: packages/core/src/app/screens/Restore/RestoreShell.tsx
 msgid "{0, plural, one {# attachment can't be stored on this device yet. Keep the backup file.} other {# attachments can't be stored on this device yet. Keep the backup file.}}"
@@ -1082,8 +1086,8 @@ msgstr "잠금 해제 화면이 나타나면 즉시 {brand} 인증을 요청합�
 #~ msgstr "잠금 해제 화면이 나타나면 탭 없이 Face ID 또는 지문 인증을 요청합니다."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
-msgstr "잠금 해제 화면이 나타나면 즉시 Face ID 또는 지문 인증을 요청합니다."
+#~ msgid "Ask for Face ID or a fingerprint as soon as the unlock screen appears."
+#~ msgstr "잠금 해제 화면이 나타나면 즉시 Face ID 또는 지문 인증을 요청합니다."
 
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 #~ msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens, with no tap."
@@ -1092,6 +1096,10 @@ msgstr "잠금 해제 화면이 나타나면 즉시 Face ID 또는 지문 인증
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "Ask for Touch ID or Windows Hello as soon as Bramble opens."
 msgstr "Bramble이 열리면 즉시 Touch ID 또는 Windows Hello 인증을 요청합니다."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Ask for your fingerprint or face as soon as the unlock screen appears."
+msgstr "잠금 해제 화면이 나타나면 즉시 지문 또는 얼굴 인증을 요청합니다."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Ask for your passcode as soon as the unlock screen appears, with no tap."
@@ -4397,8 +4405,8 @@ msgstr "{brand}(으)로만 잠금 해제할 수 있습니다. 얼굴이나 지�
 #~ msgstr "Face ID 또는 지문만 잠금을 해제할 수 있습니다. 얼굴 또는 지문을 추가하거나 제거하면 이 기능이 꺼지며 마스터 비밀번호로 다시 활성화해야 합니다."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
-msgstr "Face ID 또는 지문으로만 잠금 해제할 수 있습니다. 얼굴이나 지문을 추가하거나 제거하면 이 기능이 꺼집니다."
+#~ msgid "Only Face ID or a fingerprint can unlock. Adding or removing one turns this off."
+#~ msgstr "Face ID 또는 지문으로만 잠금 해제할 수 있습니다. 얼굴이나 지문을 추가하거나 제거하면 이 기능이 꺼집니다."
 
 #. placeholder {0}: descriptor.label
 #: packages/core/src/app/screens/Settings/components/AliasSection.tsx
@@ -4420,6 +4428,10 @@ msgstr "이 기기만"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Only your Apple Watch can unlock."
 msgstr "Apple Watch로만 잠금을 해제할 수 있습니다."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Only your fingerprint or face can unlock. Adding or removing one turns this off."
+msgstr "지문 또는 얼굴로만 잠금 해제할 수 있습니다. 하나를 추가하거나 제거하면 이 기능이 꺼집니다."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Only your passcode can unlock. Adding or removing a face or fingerprint turns this off, and you'll re-enable it with your master password."
@@ -5264,8 +5276,8 @@ msgid "Review what we found in your {0} export"
 msgstr "{0} 내보내기에서 발견한 내용을 검토하세요."
 
 #: packages/core/src/app/entry-modes/login.tsx
-msgid "Risk accepted"
-msgstr "위험 수락됨"
+#~ msgid "Risk accepted"
+#~ msgstr "위험 수락됨"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
@@ -5693,8 +5705,12 @@ msgid "Set up aliases"
 msgstr "별칭 설정"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Set up Face ID or a fingerprint on this device to use this."
-msgstr "이 기능을 사용하려면 이 기기에서 Face ID 또는 지문을 설정하세요."
+#~ msgid "Set up Face ID or a fingerprint on this device to use this."
+#~ msgstr "이 기능을 사용하려면 이 기기에서 Face ID 또는 지문을 설정하세요."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Set up fingerprint or face unlock on this device to use this."
+msgstr "이 기능을 사용하려면 이 기기에서 지문 또는 얼굴 잠금 해제를 설정하세요."
 
 #. placeholder {0}: shell.appName
 #: packages/core/src/app/screens/Import/ImportShell.tsx
@@ -7313,8 +7329,8 @@ msgstr "{brand}을(를) 사용하여 보관함 잠금 해제"
 #~ msgstr "{brand}(으)로 보관함을 잠금 해제하세요."
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
-msgid "Unlock your vault using Face ID or a fingerprint"
-msgstr "Face ID 또는 지문을 사용하여 보관함 잠금 해제"
+#~ msgid "Unlock your vault using Face ID or a fingerprint"
+#~ msgstr "Face ID 또는 지문을 사용하여 보관함 잠금 해제"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint, instead of your master password."
@@ -7323,6 +7339,10 @@ msgstr "Face ID 또는 지문을 사용하여 보관함 잠금 해제"
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 #~ msgid "Unlock your vault using Face ID or a fingerprint."
 #~ msgstr "Face ID 또는 지문으로 보관함을 잠금 해제하세요."
+
+#: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
+msgid "Unlock your vault using your fingerprint or face"
+msgstr "지문 또는 얼굴을 사용하여 보관함 잠금 해제"
 
 #: packages/core/src/app/screens/Settings/components/BiometricSection.tsx
 msgid "Unlock your vault using your passcode"

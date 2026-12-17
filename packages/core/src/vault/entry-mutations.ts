@@ -5,11 +5,17 @@
 // CONTEXT.md (VaultEntries, EntryMutations) and docs/vault-format.md.
 
 import type { AutofillAdapter } from "../adapters/autofill";
-import type { CryptoAdapter } from "../adapters/crypto";
+import type { CryptoAdapter, EncryptedPayload } from "../adapters/crypto";
 import type { StorageAdapter } from "../adapters/storage";
 import { type IconResult, iconFetchSite } from "../entry-icons/fetch-queue";
 import type { EntryIcon } from "../entry-icons/saved";
-import type { BreachResult, Entry, EntryData, RiskDecision } from "../hooks/useVault";
+import type {
+	BreachResult,
+	Entry,
+	EntryData,
+	RiskDecision,
+	StrengthResult,
+} from "../hooks/useVault";
 import type {
 	Causal,
 	EntriesPayload,
@@ -29,7 +35,7 @@ import {
 	nextCausal,
 	nextVersion,
 } from "../sync";
-import { base64ToBytes } from "../util/bytes";
+import { base64ToBytes, sameBytes } from "../util/bytes";
 import type { EncryptedEntry, VaultBlob } from "../vault-format";
 import { foldCarriedCopy, type MatchedCopy } from "./combine-into";
 import { createEntriesBlobStore } from "./entries-blob";
@@ -47,7 +53,7 @@ import {
 	withSupersededPasswords,
 } from "./password-changelog";
 import { publishToPlatform } from "./publish-index";
-import { acceptRisks } from "./risk-acceptance";
+import { acceptRisks, strengthFingerprint } from "./risk-acceptance";
 import { normalizeTags, tagKey, tagsEqual } from "./tags";
 import { withVaultWriteLock } from "./write-lock";
 
@@ -122,7 +128,12 @@ export type ResolveChoice =
 export interface EntryMutationsDeps {
 	crypto: Pick<
 		CryptoAdapter,
-		"encryptEntry" | "encryptWithVek" | "decryptWithVek" | "decryptEntries" | "notifyExternalChange"
+		| "encryptEntry"
+		| "encryptEntries"
+		| "encryptWithVek"
+		| "decryptWithVek"
+		| "decryptEntries"
+		| "notifyExternalChange"
 	>;
 	storage: Pick<StorageAdapter, "writeVaultBlob">;
 	autofill: Pick<AutofillAdapter, "beginIndexUpdate" | "setIndex" | "setSshKeys">;
@@ -196,6 +207,12 @@ export interface EntryMutations {
 	 * data. A result is skipped when its login is gone or no longer has the password it checked.
 	 */
 	setBreaches(current: VaultEntries, results: readonly BreachResult[]): Promise<VaultEntries>;
+	/**
+	 * Remember strength scores in one write. Not restamped, like `setBreaches`: derived, per-device
+	 * data. A result is skipped when its login is gone, has another password now, or already
+	 * remembers the same score.
+	 */
+	setStrengths(current: VaultEntries, results: readonly StrengthResult[]): Promise<VaultEntries>;
 	/**
 	 * Accept warnings on a selection of logins, or take acceptances off, in one write. A decision
 	 * syncs, so each is an edit, with `updatedAt` left alone as for tags. One is skipped when its
@@ -357,8 +374,7 @@ export function conflictsOf(s: VaultEntries): Map<string, EntryConflict> {
 	});
 }
 
-const sameCiphertext = (a: Uint8Array | null, b: Uint8Array) =>
-	a !== null && a.length === b.length && a.every((v, i) => v === b[i]);
+const sameCiphertext = (a: Uint8Array | null, b: Uint8Array) => a !== null && sameBytes(a, b);
 
 export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 	const { crypto, storage, autofill, readDecodedBlob, clock, onDiskMerged } = deps;
@@ -373,24 +389,29 @@ export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 
 	// Encrypt each entry under a fresh DEK and pair it with its stamp.
 	const buildPayload = async (next: VaultEntries): Promise<EntriesPayload> => {
-		const entries: EncryptedEntry[] = await Promise.all(
-			next.entries.map(async (entry) => {
-				const { id, ...data } = entry;
-				const enc = await crypto.encryptEntry(JSON.stringify(data));
-				const hlc = next.stamps.get(id);
-				if (!hlc) throw new Error(`missing sync stamp for entry ${id}`);
-				return {
-					id,
-					wrappedDek: enc.wrappedDek,
-					dekIv: enc.dekIv,
-					ciphertext: enc.ciphertext,
-					iv: enc.iv,
-					hlc,
-					...next.causal.get(id),
-					...(data.type === "unlock-key" ? { localOnly: true as const } : {}),
-				};
-			}),
-		);
+		const plaintexts = next.entries.map(({ id: _id, ...data }) => JSON.stringify(data));
+		const sealed = crypto.encryptEntries
+			? await crypto.encryptEntries(plaintexts)
+			: await Promise.all(plaintexts.map((json) => crypto.encryptEntry(json)));
+		// Paired by position, so a short answer must never be written.
+		if (sealed.length !== next.entries.length) {
+			throw new Error(`encrypted ${sealed.length} of ${next.entries.length} entries`);
+		}
+		const entries: EncryptedEntry[] = next.entries.map(({ id, type }, i) => {
+			const enc = sealed[i] as EncryptedPayload;
+			const hlc = next.stamps.get(id);
+			if (!hlc) throw new Error(`missing sync stamp for entry ${id}`);
+			return {
+				id,
+				wrappedDek: enc.wrappedDek,
+				dekIv: enc.dekIv,
+				ciphertext: enc.ciphertext,
+				iv: enc.iv,
+				hlc,
+				...next.causal.get(id),
+				...(type === "unlock-key" ? { localOnly: true as const } : {}),
+			};
+		});
 		const tombstones = [...next.tombstones].map(([id, hlc]) => ({
 			id,
 			hlc,
@@ -957,6 +978,20 @@ export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 				if (!result || e.type !== "login" || e.password !== result.password) return e;
 				changed = true;
 				return { ...e, breach: result.breach };
+			});
+			return changed ? persist({ ...current, entries }) : current;
+		},
+
+		setStrengths: async (current, results) => {
+			const byId = new Map(results.map((r) => [r.id, r]));
+			let changed = false;
+			const entries = current.entries.map((e) => {
+				const result = byId.get(e.id);
+				if (!result || e.type !== "login" || e.password !== result.password) return e;
+				const fingerprint = strengthFingerprint(result.password);
+				if (e.strength?.score === result.score && e.strength.fingerprint === fingerprint) return e;
+				changed = true;
+				return { ...e, strength: { score: result.score, fingerprint } };
 			});
 			return changed ? persist({ ...current, entries }) : current;
 		},

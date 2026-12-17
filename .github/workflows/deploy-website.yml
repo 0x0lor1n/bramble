@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "updates/**"
       - "packages/theme/**"
       - "packages/site/**"
       - ".github/workflows/deploy-website.yml"

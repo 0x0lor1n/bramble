@@ -45,3 +45,19 @@ describe("a refused operation", () => {
 		await expect(extensionCrypto.rotateVek()).rejects.toThrow(/^vek_persistence_failed: install$/);
 	});
 });
+
+describe("encrypting a save's entries", () => {
+	it("sends them all in one message and answers in order", async () => {
+		const sealed = [{ ciphertext: "1" }, { ciphertext: "2" }];
+		sendMessage.mockResolvedValueOnce({ ok: true, data: sealed } as never);
+		const { extensionCrypto } = await import("./crypto");
+		const crypto = extensionCrypto.withVault?.("v1") ?? extensionCrypto;
+		await expect(crypto.encryptEntries?.(["a", "b"])).resolves.toEqual(sealed);
+		expect(sendMessage).toHaveBeenCalledTimes(1);
+		expect(sendMessage.mock.calls[0]?.[0]).toMatchObject({
+			type: "CRYPTO_ENCRYPT_BATCH",
+			vaultId: "v1",
+			payload: { plaintextJsons: ["a", "b"] },
+		});
+	});
+});

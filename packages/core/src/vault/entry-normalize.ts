@@ -82,6 +82,7 @@ const entryUnion = z.discriminatedUnion("type", [
 		password: z.string(),
 		totp: z.string().optional(),
 		breach: z.object({ leaked: z.boolean(), checkedAt: z.number() }).optional(),
+		strength: z.object({ score: z.literal([0, 1, 2, 3, 4]), fingerprint: z.string() }).optional(),
 		riskAccepted: z
 			.object({
 				kinds: z.array(z.enum(["breached", "reused", "weak"])),

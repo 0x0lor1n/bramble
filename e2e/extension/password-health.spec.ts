@@ -109,8 +109,7 @@ test("Accept risk takes a login out of at risk until its password changes", asyn
 
 	await doorCode.click();
 	await popup.getByRole("button", { name: "Accept risk" }).click();
-	await expect(popup.getByText("Risk accepted")).toBeVisible();
-	await expect(popup.getByText("Weak password")).toBeVisible();
+	await expect(popup.getByText("Weak password (risk accepted)", { exact: true })).toBeVisible();
 	await back.click();
 	await expect(listShown).toBeVisible();
 	await expect(atRisk).toHaveCount(0);
@@ -126,7 +125,7 @@ test("Accept risk takes a login out of at risk until its password changes", asyn
 	// A new password is a new decision.
 	await doorCode.click();
 	await popup.getByRole("button", { name: "Accept risk" }).click();
-	await expect(popup.getByText("Risk accepted")).toBeVisible();
+	await expect(popup.getByText("Weak password (risk accepted)", { exact: true })).toBeVisible();
 	await popup.getByRole("button", { name: "Edit entry" }).click();
 	await popup
 		.getByLabel(/^Password$/)
@@ -165,5 +164,7 @@ test("Accept risk on a selection accepts every login in it with a warning", asyn
 	await expect(popup.getByRole("button", { name: /at risk/ })).toHaveCount(0);
 	await expect(popup.getByText("Reused", { exact: true })).toHaveCount(0);
 	await popup.getByText("Game", { exact: true }).click();
-	await expect(popup.getByText("Risk accepted")).toBeVisible();
+	await expect(
+		popup.getByRole("button", { name: "Another login uses this password (risk accepted)" }),
+	).toBeVisible();
 });

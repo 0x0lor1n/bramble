@@ -6,6 +6,7 @@ WebSite: https://bramble.sh
 SourceCode: https://github.com/bramble-sh/bramble
 IssueTracker: https://github.com/bramble-sh/bramble/issues
 Changelog: https://github.com/bramble-sh/bramble/releases
+Donate: https://bramble.sh/donate
 
 AutoName: Bramble
 
@@ -33,8 +34,9 @@ Builds:
       - cd ../../../..
       - pnpm install --frozen-lockfile
     scanignore:
-      - node_modules/.pnpm
+      - node_modules/.pnpm/@capacitor+cli@*/node_modules/@capacitor/cli/assets/capacitor-cordova-android-plugins.tar.gz
     scandelete:
+      - node_modules
       - packages/core-rust/tests/fixtures/attachments-scan.bin
       - clients/extension/src/fixtures/imports
       - e2e/hars
@@ -46,6 +48,7 @@ Builds:
       - rustup target add aarch64-linux-android armv7-linux-androideabi
       - rustup target add x86_64-linux-android i686-linux-android
       - cargo install cargo-ndk@4.1.2 wasm-pack@0.13.1 --locked
+      - WBG_VERSION=49457f2db cargo install wasm-bindgen-cli@0.2.121 --locked
       - cd ../../../..
       - pnpm run core:build
       - ANDROID_NDK_HOME=$$NDK$$ pnpm run ffi:build:android

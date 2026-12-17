@@ -42,6 +42,12 @@ export const CryptoUnwrapWebauthnSlotSchema = webauthnSlot.extend(wrapped);
 
 export const CryptoUnlockWithVekSchema = z.object({ vekB64: z.string() });
 export const CryptoEncryptSchema = z.object({ plaintextJson: z.string(), ...vekInject });
+// A save's whole vault in one round trip. The vek is required: without one the host would use
+// whichever key it loaded last, and a whole vault under another vault's key is unreadable.
+export const CryptoEncryptBatchSchema = z.object({
+	plaintextJsons: z.array(z.string()),
+	vekB64: z.string(),
+});
 export const CryptoDecryptSchema = z.object({
 	ciphertext: z.string(),
 	iv: z.string(),
@@ -211,6 +217,7 @@ export type CryptoWrapWebauthnSlot = z.infer<typeof CryptoWrapWebauthnSlotSchema
 export type CryptoUnwrapWebauthnSlot = z.infer<typeof CryptoUnwrapWebauthnSlotSchema>;
 export type CryptoVerifyWebauthnSlot = z.infer<typeof CryptoVerifyWebauthnSlotSchema>;
 export type CryptoEncrypt = z.infer<typeof CryptoEncryptSchema>;
+export type CryptoEncryptBatch = Omit<z.infer<typeof CryptoEncryptBatchSchema>, "vekB64">;
 export type CryptoDecrypt = z.infer<typeof CryptoDecryptSchema>;
 export type CryptoDecryptBatch = z.infer<typeof CryptoDecryptBatchSchema>;
 export type CryptoEncryptOuter = z.infer<typeof CryptoEncryptOuterSchema>;

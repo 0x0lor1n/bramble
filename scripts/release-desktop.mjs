@@ -16,12 +16,12 @@
 // older commit, and the signature in latest.json would still verify against it — the manifest
 // would be internally consistent and simply describe the wrong software.
 //
-// The updater endpoint is this file on the website, so it IS the update channel. Getting it wrong
-// does not break the download, it breaks updating for everyone already running the app, which is
-// the failure nobody notices until it matters. It is served from bramble.sh rather than the
-// GitHub release because `/releases/latest` means the newest release of ANY target, and this repo
-// ships chromium, firefox and android from the same tag namespace — the next extension release
-// would quietly point every desktop install at a 404.
+// The updater endpoint is this file on main (updates/README.md), so it IS the update channel.
+// Getting it wrong does not break the download, it breaks updating for everyone already running
+// the app, which is the failure nobody notices until it matters. It is a file in the repository
+// rather than a GitHub release asset because `/releases/latest` means the newest release of ANY
+// target, and this repo ships chromium, firefox and android from the same tag namespace: the next
+// extension release would quietly point every desktop install at a 404.
 //
 // Reads what the build actually produced rather than reconstructing names, because the signature
 // has to belong to the exact bytes being published.
@@ -305,7 +305,7 @@ function updaterNotes(version) {
   return sentence || `Bramble ${version}`;
 }
 
-const out = "website/public/desktop/latest.json";
+const out = "updates/desktop/latest.json";
 mkdirSync(dirname(out), { recursive: true });
 // Tabs, because this file is committed and biome formats the repository with tabs: written with
 // spaces it fails `biome ci` on the release commit, which used to go unnoticed only because a
