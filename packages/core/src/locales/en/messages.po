@@ -18,6 +18,10 @@ msgstr ""
 msgid "…and {0} more"
 msgstr "…and {0} more"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "(risk accepted)"
+msgstr "(risk accepted)"
+
 #. placeholder {0}: outcome.unstorable
 #: packages/core/src/app/screens/Restore/RestoreShell.tsx
 msgid "{0, plural, one {# attachment can't be stored on this device yet. Keep the backup file.} other {# attachments can't be stored on this device yet. Keep the backup file.}}"
@@ -5576,8 +5580,8 @@ msgid "Review what we found in your {0} export"
 msgstr "Review what we found in your {0} export"
 
 #: packages/core/src/app/entry-modes/login.tsx
-msgid "Risk accepted"
-msgstr "Risk accepted"
+#~ msgid "Risk accepted"
+#~ msgstr "Risk accepted"
 
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"

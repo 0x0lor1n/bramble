@@ -23,7 +23,7 @@ import {
 	User,
 	X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import type { SubdomainMatchMode } from "../../adapters/autofill";
 import { aliasErrorMessage, aliasSiteOf } from "../../aliases";
@@ -643,7 +643,7 @@ function BreachChecked({
 	return <p className="text-xs text-muted-foreground">{text}</p>;
 }
 
-/** The password's warnings, muted once accepted, then Accept risk or Warn me again. */
+/** The password's warnings, muted once accepted, with Accept risk or Warn me again on the right. */
 function PasswordWarnings({
 	login,
 	score,
@@ -662,55 +662,73 @@ function PasswordWarnings({
 	if (weak) current.push("weak");
 	const accepted = acceptedRisks(login);
 	const open = openRisks(login, current);
+	const allAccepted = current.length > 0 && open.length === 0;
 	const onSet = report.onSetAcceptedRisks;
+	const toggle = onSet && (open.length > 0 || allAccepted) && (
+		<Button
+			variant="link"
+			size="none"
+			onClick={() => onSet(allAccepted ? [] : current)}
+			className="ml-auto shrink-0 text-2xs underline"
+		>
+			{allAccepted ? t`Warn me again` : t`Accept risk`}
+		</Button>
+	);
+	const lines: ReactNode[] = [];
+	if (weak) {
+		const tone = accepted.has("weak") ? "text-muted-foreground" : "text-warning";
+		lines.push(
+			<p key="weak" className={cn("text-xs", tone)}>
+				{t`Weak password`}
+				{accepted.has("weak") && <RiskAcceptedMark />}
+			</p>,
+		);
+	}
+	if (report.reusedBy > 0) {
+		lines.push(
+			<ReusedBy
+				key="reused"
+				count={report.reusedBy}
+				onShow={report.onShowReused}
+				accepted={accepted.has("reused")}
+			/>,
+		);
+	}
+	if (leaked && accepted.has("breached")) {
+		lines.push(
+			<p key="breached" className="text-xs text-muted-foreground">
+				{t`In a known data breach`}
+				<RiskAcceptedMark />
+			</p>,
+		);
+	}
+	if (report.breachChecks) {
+		lines.push(
+			<BreachChecked
+				key="checked"
+				breach={login.breach}
+				check={report.breachCheck}
+				onRetry={report.onRetryBreachCheck}
+			/>,
+		);
+	}
+	if (lines.length === 0 && !toggle) return null;
+	// Only the first line shares its row with the button, so the rest keep the full width.
 	return (
 		<>
-			{weak && (
-				<p
-					className={cn("text-xs", accepted.has("weak") ? "text-muted-foreground" : "text-warning")}
-				>
-					{t`Weak password`}
-				</p>
-			)}
-			{report.reusedBy > 0 && (
-				<ReusedBy
-					count={report.reusedBy}
-					onShow={report.onShowReused}
-					accepted={accepted.has("reused")}
-				/>
-			)}
-			{leaked && accepted.has("breached") && (
-				<p className="text-xs text-muted-foreground">{t`In a known data breach`}</p>
-			)}
-			{open.length > 0 && onSet && (
-				<div>
-					<Button
-						variant="link"
-						size="none"
-						onClick={() => onSet(current)}
-						className="text-xs underline"
-					>
-						{t`Accept risk`}
-					</Button>
-				</div>
-			)}
-			{open.length === 0 && current.length > 0 && (
-				<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-					{t`Risk accepted`}
-					{onSet && (
-						<Button
-							variant="link"
-							size="none"
-							onClick={() => onSet([])}
-							className="text-xs underline"
-						>
-							{t`Warn me again`}
-						</Button>
-					)}
-				</p>
-			)}
+			<div className="flex items-baseline gap-3">
+				{lines[0]}
+				{toggle}
+			</div>
+			{lines.slice(1)}
 		</>
 	);
+}
+
+/** Follows an accepted warning on its line. No-break spaces keep the parentheses on one line. */
+function RiskAcceptedMark() {
+	const { t } = useLingui();
+	return ` ${t`(risk accepted)`.replaceAll(" ", "\u00a0")}`;
 }
 
 /** Other logins with the same password; the line itself lists them. */
@@ -729,11 +747,26 @@ function ReusedBy({
 	const tone = accepted
 		? "text-muted-foreground hover:text-foreground"
 		: "text-warning hover:text-warning/80";
-	if (!onShow) return <p className={cn("text-xs", tone)}>{text}</p>;
+	if (!onShow) {
+		return (
+			<p className={cn("text-xs", tone)}>
+				{text}
+				{accepted && <RiskAcceptedMark />}
+			</p>
+		);
+	}
 	return (
-		<Button variant="link" size="none" onClick={onShow} className={cn("gap-1.5 text-xs", tone)}>
+		<Button
+			variant="link"
+			size="none"
+			onClick={onShow}
+			className={cn("gap-1.5 text-left text-xs", tone)}
+		>
 			<ListFilter className="w-3 h-3 shrink-0" />
-			<span className="underline">{text}</span>
+			<span>
+				<span className="underline">{text}</span>
+				{accepted && <RiskAcceptedMark />}
+			</span>
 		</Button>
 	);
 }
@@ -815,16 +848,7 @@ function LoginDetail({ entry, copied, copy, passwordReport: report }: EntryDetai
 					</DetailValue>
 				</DetailField>
 				{report && login.password && (
-					<>
-						<PasswordWarnings login={login} score={score} report={report} />
-						{report.breachChecks && (
-							<BreachChecked
-								breach={login.breach}
-								check={report.breachCheck}
-								onRetry={report.onRetryBreachCheck}
-							/>
-						)}
-					</>
+					<PasswordWarnings login={login} score={score} report={report} />
 				)}
 			</div>
 

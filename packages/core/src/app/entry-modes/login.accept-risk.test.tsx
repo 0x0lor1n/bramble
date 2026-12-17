@@ -63,16 +63,22 @@ describe("login detail: Accept risk", () => {
 		renderDetail(loginEntry({ password: STRONG }));
 		await scored();
 		expect(screen.queryByRole("button", { name: "Accept risk" })).toBeNull();
-		expect(screen.queryByText("Risk accepted")).toBeNull();
+		expect(screen.queryByText(/risk accepted/i)).toBeNull();
 	});
 
-	it("once accepted, keeps the warnings but says so, with Warn me again", async () => {
-		const riskAccepted = acceptRisks({ password: WEAK }, ["breached", "weak"], 1);
-		const onSet = renderDetail(loginEntry({ breach: LEAKED, riskAccepted }));
+	it("once accepted, keeps each warning on one line that says so, with Warn me again", async () => {
+		const riskAccepted = acceptRisks({ password: WEAK }, ["breached", "reused", "weak"], 1);
+		const onSet = renderDetail(loginEntry({ breach: LEAKED, riskAccepted }), {
+			reusedBy: 1,
+			onShowReused: () => {},
+		});
 		await scored();
-		expect(screen.getByText("Weak password")).toBeTruthy();
-		expect(screen.getByText("In a known data breach")).toBeTruthy();
-		expect(screen.getByText("Risk accepted")).toBeTruthy();
+		expect(screen.getByText("Weak password (risk accepted)")).toBeTruthy();
+		expect(screen.getByText("In a known data breach (risk accepted)")).toBeTruthy();
+		expect(
+			screen.getByRole("button", { name: /^Another login uses this password \(risk\saccepted\)$/ }),
+		).toBeTruthy();
+		expect(screen.queryByText("Risk accepted")).toBeNull();
 		expect(screen.queryByRole("button", { name: "Accept risk" })).toBeNull();
 		fireEvent.click(screen.getByRole("button", { name: "Warn me again" }));
 		expect(onSet).toHaveBeenCalledWith([]);
@@ -82,7 +88,8 @@ describe("login detail: Accept risk", () => {
 		const riskAccepted = acceptRisks({ password: WEAK }, ["weak"], 1);
 		const onSet = renderDetail(loginEntry({ breach: LEAKED, riskAccepted }));
 		await scored();
-		expect(screen.queryByText("Risk accepted")).toBeNull();
+		expect(screen.getByText("Weak password (risk accepted)")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "Warn me again" })).toBeNull();
 		fireEvent.click(screen.getByRole("button", { name: "Accept risk" }));
 		expect(onSet).toHaveBeenCalledWith(["breached", "weak"]);
 	});
