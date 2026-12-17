@@ -57,7 +57,9 @@ dependencies {
     // the Play backend is the separate credentials-play-services-auth artifact, NOT used.
     implementation "androidx.credentials:credentials:$androidxCredentialsVersion"
     // JNA backs the uniffi-generated crypto glue; the @aar bundles jnidispatch's native libs.
-    implementation "net.java.dev.jna:jna:5.14.0@aar"
+    // 5.16+ for phones with 16 KB pages (5.14's lib didn't load there, so the app crashed at
+    // launch), 5.18+ for the Structure deadlock 5.16 brought. scripts/page-alignment.ts checks it.
+    implementation "net.java.dev.jna:jna:5.19.1@aar"
     // The native HTTP transport (NativeHttpPlugin). HttpURLConnection cannot be used: it obeys the
     // process-global CookieHandler, and Capacitor's Bridge registers CapacitorCookies as a
     // built-in whose load() points that at the WebView's cookie jar. OkHttp states NO_COOKIES on

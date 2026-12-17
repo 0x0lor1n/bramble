@@ -78,6 +78,7 @@ import { CWS_ITEM_ID } from "./cws-ids.ts";
 import { signingKey } from "./desktop-signing-key.ts";
 import { commitOverReleases, createTag } from "./github-commit.ts";
 import { macosHandoff } from "./macos-handoff.ts";
+import { apkProblems } from "./page-alignment.ts";
 import { evidenceSections, gitSecurityCommits, type Tested } from "./release-evidence.ts";
 import {
 	carriesMinorNotes,
@@ -810,6 +811,10 @@ function buildAndroidUnsigned(versionCode: number, java21: string): void {
 	const builtCode = JSON.parse(readFileSync(outMeta, "utf8"))?.elements?.[0]?.versionCode;
 	if (builtCode !== versionCode)
 		throw new Error(`built versionCode ${builtCode} != expected ${versionCode} (${outMeta})`);
+	// A native library a 16 KB-page phone can't load crashes the app there at launch.
+	const unaligned = apkProblems(readFileSync(ANDROID_UNSIGNED));
+	if (unaligned.length)
+		throw new Error(`the apk won't open on phones with 16 KB pages:\n  ${unaligned.join("\n  ")}`);
 }
 
 /** Sign gradle's unsigned apk into `out`. Passwords go by environment, never argv. */
