@@ -18,10 +18,20 @@ The recipe is [`fdroid/app.bramble.mobile.yml`](fdroid/app.bramble.mobile.yml). 
 - **The build reproduces.** Android releases build on CI as x86_64 Linux and are checked daily
   against a rebuild ([reproducible-builds.md](reproducible-builds.md)). The recipe installs the
   same pinned tools as `docker/reproducible-android.sh`: Rust 1.95.0, cargo-ndk 4.1.2, wasm-pack
-  0.13.1 (newer ones build wasm-bindgen from source and change the WASM), NDK 27.3.13750724, Node
-  24. A bump to any of them in `android-release.yml` goes in the recipe too. So does pnpm: the recipe
-  installs the version `packageManager` names at the built commit (10.33.0 for 0.40.0, 12.29.0
-  for later releases).
+  0.13.1, NDK 27.3.13750724, Node 24. A bump to any of them in `android-release.yml` goes in the
+  recipe too. So does pnpm: the recipe installs the version `packageManager` names at the built
+  commit (10.33.0 for 0.40.0, 12.29.0 for later releases).
+- **wasm-bindgen is built from source, stamped like the prebuilt one.** On CI, wasm-pack downloads
+  the prebuilt wasm-bindgen that `packages/core-rust/Cargo.lock` names. F-Droid wants it built from
+  source, so the recipe runs `cargo install wasm-bindgen-cli@<version> --locked` and wasm-pack uses
+  that one. wasm-bindgen writes its version into the WASM, plus the git commit it was built from
+  when there is one: the prebuilt binary says `0.2.121 (49457f2db)`, a crates.io build only
+  `0.2.121`, and that was the one byte range that differed. So the recipe sets `WBG_VERSION` to the
+  first 9 characters of the commit the `<version>` tag of
+  [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen) points at. When `Cargo.lock` moves
+  to a new wasm-bindgen, change both in the recipe (`git ls-remote
+  https://github.com/wasm-bindgen/wasm-bindgen.git refs/tags/<version>`). If the recipe falls
+  behind, wasm-pack ignores the one it built and quietly downloads the prebuilt binary.
 - **Signing only adds a signature.** F-Droid moves our signature onto its build with
   `apksigcopier`, which needs every other byte of the two APKs equal. `apksigner` normally rewrites
   the zip padding as it signs, so `scripts/release.ts` signs with `--alignment-preserved`. Gradle
@@ -52,8 +62,13 @@ in `prebuild`, so `prebuild` only installs npm packages and `build` compiles eve
 scanner sees the source and the packages, never our own output. Every `scanignore` and `scandelete`
 path must cover at least one file the scanner flags when it runs, or the scan fails.
 
-- `scanignore`: `node_modules/.pnpm`, where npm packages keep their prebuilt binaries.
-- `scandelete`: the test fixtures (zips and one `.bin`) that never reach the app, and the
+- `scandelete: node_modules`: deletes every prebuilt binary that npm packages bring (esbuild,
+  workerd, biome, the native `tsc`, sharp's libvips, a few `.wasm` files). The Android build runs
+  none of them: `vite build` bundles with Rolldown.
+- `scanignore`: Capacitor's `capacitor-cordova-android-plugins.tar.gz`. `cap sync android`
+  unpacks it into `android/capacitor-cordova-android-plugins/` on every run, and Gradle builds that
+  folder. It holds a `build.gradle` and an `AndroidManifest.xml`, nothing compiled.
+- `scandelete`: also the test fixtures (zips and one `.bin`) that never reach the app, and the
   entry-icons sources (`notion.so.png` reads as a shared library). They're deleted before `build`
   runs, so the build mustn't read them. A new binary fixture anywhere in the repo, or a file whose
   name contains `.so.`, `.jar` or `.apk`, needs adding here.
@@ -74,7 +89,9 @@ closed on 2026-08-11 and reopened on 2026-12-15 with the recipe for 0.40.0. To s
    the GitHub APK. A green pipeline that produced no APK means the build was skipped.
 
 After it's merged, F-Droid finds each new `<version>-android` tag by itself (`UpdateCheckMode:
-Tags`) and reads the version from `build.gradle`. Nothing else is needed per release.
+Tags`) and reads the version from `build.gradle`, copying the last build entry. A release that
+changes a pinned tool (pnpm, wasm-bindgen, anything in `android-release.yml`) needs a merge request
+with the new entry instead.
 
 ## Checking a build before F-Droid does
 
@@ -101,8 +118,14 @@ failed" when they differ.
 Checked 2026-12-15 on 0.40.0, the first release signed with `--alignment-preserved`: the scanner
 passed, and `fdroid build` reported "compared built binary to supplied reference binary
 successfully" with our signer. Checked again 2026-12-16 after moving the build from `prebuild` to
-`build`, with the same result. Before that, 0.39.1 matched byte for byte only once padded the way
+`build`, and again after deleting `node_modules` binaries and building wasm-bindgen from source,
+with the same result. Before that, 0.39.1 matched byte for byte only once padded the way
 `apksigner` padded it.
+
+The replay keeps `home-vagrant/` between runs for its caches, so `cargo install` skips a tool
+already there ("Ignored package ... is already installed"). After changing how the recipe builds a
+tool, run `cargo uninstall --root home-vagrant/.cargo <crate>` or delete `home-vagrant/.cargo`
+first; F-Droid's buildserver always starts empty.
 
 Under emulation `cargo install` can hang with finished `rustc` processes never reaped (zombies, no
 CPU). That's the emulator, not the recipe: stop the container and run it again.
@@ -111,6 +134,4 @@ CPU). That's the emulator, not the recipe: stop the container and run it again.
 
 - `npm install -g pnpm`: pnpm isn't packaged in Debian. From pnpm 12 the npm package installs a
   prebuilt native binary (`@pnpm/exe.linux-x64`) rather than JavaScript.
-- wasm-pack downloads the prebuilt wasm-bindgen that `Cargo.lock` names, as on CI. Newer
-  wasm-pack builds it from source without a lockfile, which gave a different WASM.
 - `sdkmanager "platforms;android-37.0"`: yubikit 3.2+ needs API 37 to compile against.
