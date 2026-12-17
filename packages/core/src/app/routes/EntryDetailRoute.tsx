@@ -27,6 +27,7 @@ export function EntryDetailRoute() {
 		setEntriesArchived,
 		touchEntry,
 		setEntriesBreach,
+		setEntriesAcceptedRisks,
 		readConflictVersions,
 		resolveConflict,
 		updateEntry,
@@ -106,6 +107,8 @@ export function EntryDetailRoute() {
 								onRetryBreachCheck: () => void runCheck(entry.id, entry.password),
 								reusedBy,
 								onShowReused: () => navigate({ to: "/vault", search: { samePassword: entryId } }),
+								onSetAcceptedRisks: (kinds) =>
+									void setEntriesAcceptedRisks([{ id: entry.id, password: entry.password, kinds }]),
 							}
 						: undefined
 				}

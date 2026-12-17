@@ -53,6 +53,10 @@ export function EntryEditRoute() {
 			let breach = before.breach;
 			if (data.password !== before.password) {
 				breach = prefs.breachCheckEnabled ? await checkPasswordBreach(data.password) : undefined;
+				// Accepted for the old password; its fingerprint already voids it for the new one.
+				const { riskAccepted: _riskAccepted, ...rest } = data;
+				await updateEntry(entryId, { ...rest, breach }, opened);
+				return;
 			}
 			await updateEntry(entryId, { ...data, breach }, opened);
 			return;

@@ -49,11 +49,29 @@ export interface BreachStatus {
 	checkedAt: number;
 }
 
+/** A warning on a login's password. */
+export type LoginRisk = "breached" | "reused" | "weak";
+
+/** The owner's OK to keep a login's warnings. See docs/accept-risk.md. */
+export interface RiskAcceptance {
+	kinds: LoginRisk[];
+	/** SHA-256 of the password they were accepted for, in hex: it applies only while that matches. */
+	fingerprint: string;
+	at: number;
+}
+
 /** A breach check's result, with the password it checked so a later edit isn't given it. */
 export interface BreachResult {
 	id: string;
 	password: string;
 	breach: BreachStatus;
+}
+
+/** The warnings to accept on a login, with the password they're for; none takes it off. */
+export interface RiskDecision {
+	id: string;
+	password: string;
+	kinds: LoginRisk[];
 }
 
 /** What a key change re-sealed that a view holds in memory. */
@@ -176,6 +194,8 @@ export interface LoginEntryData extends BaseEntryData {
 	password: string;
 	totp?: string;
 	breach?: BreachStatus;
+	/** Synced, unlike `breach`: a decision the owner made, not a device's own check. */
+	riskAccepted?: RiskAcceptance;
 	autofillEnabled?: boolean;
 	autoSubmit?: boolean;
 	subdomainMatch?: SubdomainMatchMode;
@@ -671,6 +691,11 @@ export interface VaultActions {
 	 * so "work" also removes "Work". Ids whose tags would not change are skipped.
 	 */
 	setEntriesTags(ids: string[], change: { add?: string[]; remove?: string[] }): Promise<void>;
+	/**
+	 * Accept warnings on logins, or take acceptances off, in one synced write. A decision is
+	 * skipped when its login no longer has the password it was made for.
+	 */
+	setEntriesAcceptedRisks(decisions: readonly RiskDecision[]): Promise<void>;
 	/** Record a use (copy/fill): bumps only the entry's `lastUsedAt`. */
 	touchEntry(id: string): Promise<void>;
 	/** Save breach check results in one write, without restamping (see `EntryMutations.setBreaches`). */
@@ -2363,6 +2388,11 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 		async (id: string) => commitEntries(await mutations.touch(snapshotEntries(), id)),
 		[mutations, snapshotEntries, commitEntries],
 	);
+	const setEntriesAcceptedRisks = useCallback(
+		async (decisions: readonly RiskDecision[]) =>
+			commitEntries(await mutations.setAcceptedRisks(snapshotEntries(), decisions)),
+		[mutations, snapshotEntries, commitEntries],
+	);
 	const setEntriesBreach = useCallback(
 		async (results: readonly BreachResult[]) =>
 			commitEntries(await mutations.setBreaches(snapshotEntries(), results)),
@@ -3910,6 +3940,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 			deleteEntriesIfUnchanged,
 			setEntriesArchived,
 			setEntriesTags,
+			setEntriesAcceptedRisks,
 			touchEntry,
 			setEntriesBreach,
 			setEntriesIcon,
@@ -3979,6 +4010,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
 			deleteEntriesIfUnchanged,
 			setEntriesArchived,
 			setEntriesTags,
+			setEntriesAcceptedRisks,
 			touchEntry,
 			setEntriesBreach,
 			setEntriesIcon,

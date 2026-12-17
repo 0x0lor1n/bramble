@@ -88,6 +88,11 @@ msgstr "{0, plural, one {아이콘 #개} other {아이콘 #개}}"
 msgid "{0, plural, one {# item in this backup can't be read, so it's left out.} other {# items in this backup can't be read, so they're left out.}}"
 msgstr "{0, plural, one {이 백업의 항목 #개를 읽을 수 없어 제외되었습니다.} other {이 백업의 항목 #개를 읽을 수 없어 제외되었습니다.}}"
 
+#. placeholder {0}: decisions.length
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
+msgstr "{0, plural, one {로그인 #개에 대한 위험을 수락하시겠습니까?} other {로그인 #개에 대한 위험을 수락하시겠습니까?}}"
+
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
 msgid "{0, plural, one {Add # attachment} other {Add # attachments}}"
@@ -593,6 +598,15 @@ msgstr "다른 기기에서 잘못된 코드를 입력했습니다."
 #: packages/core/src/app/screens/Settings/Settings.tsx
 msgid "About"
 msgstr "정보"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Accept risk"
+msgstr "위험 수락"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "Accepting…"
+msgstr "수락 중…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3336,6 +3350,10 @@ msgstr "가져온 항목 {imported}개"
 msgid "Importing…"
 msgstr "가져오는 중…"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "In a known data breach"
+msgstr "알려진 데이터 유출에 포함됨"
+
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
 msgstr "Bramble Desktop에서"
@@ -5245,6 +5263,10 @@ msgstr "검토"
 msgid "Review what we found in your {0} export"
 msgstr "{0} 내보내기에서 발견한 내용을 검토하세요."
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Risk accepted"
+msgstr "위험 수락됨"
+
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
 msgstr "로봇"
@@ -6568,6 +6590,10 @@ msgstr "일치함"
 msgid "They match, approve"
 msgstr "일치함, 승인"
 
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "They no longer count as at risk."
+msgstr "더 이상 위험 상태로 간주되지 않습니다."
+
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
 #~ msgstr "목록에 다시 표시되고 자동 완성에 다시 사용할 수 있습니다."
@@ -7667,6 +7693,10 @@ msgstr "데스크톱 앱 대기 중…"
 #: packages/core/src/app/screens/Settings/components/DeleteVaultSection.tsx
 msgid "Waiting for your key…"
 msgstr "키 대기 중…"
+
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Warn me again"
+msgstr "다시 경고"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

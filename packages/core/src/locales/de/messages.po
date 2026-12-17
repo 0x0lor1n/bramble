@@ -98,6 +98,11 @@ msgstr "{0, plural, one {# Eintrag in diesem Backup kann nicht gelesen werden un
 #~ msgid "{0, plural, one {# selected entry goes into the file.} other {# selected entries go into the file.}}"
 #~ msgstr "{0, plural, one {# ausgewählter Eintrag geht in die Datei ein.} other {# ausgewählte Einträge gehen in die Datei ein.}}"
 
+#. placeholder {0}: decisions.length
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
+msgstr "{0, plural, one {Risiko für # Login akzeptieren?} other {Risiko für # Logins akzeptieren?}}"
+
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
 msgid "{0, plural, one {Add # attachment} other {Add # attachments}}"
@@ -672,6 +677,15 @@ msgstr "Auf einem anderen Gerät wurde ein falscher Code eingegeben."
 #: packages/core/src/app/screens/Settings/Settings.tsx
 msgid "About"
 msgstr "Über"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Accept risk"
+msgstr "Risiko akzeptieren"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "Accepting…"
+msgstr "Wird akzeptiert …"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3512,6 +3526,10 @@ msgstr "{imported} Elemente importiert"
 msgid "Importing…"
 msgstr "Importiere..."
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "In a known data breach"
+msgstr "In einem bekannten Datenleck"
+
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
 msgstr "in Bramble Desktop"
@@ -5546,6 +5564,10 @@ msgstr "Überprüfen"
 msgid "Review what we found in your {0} export"
 msgstr "Überprüfen Sie den {0}-Export."
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Risk accepted"
+msgstr "Risiko akzeptiert"
+
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
 msgstr "Roboter"
@@ -6917,6 +6939,10 @@ msgstr "Sie stimmen überein"
 msgid "They match, approve"
 msgstr "Sie stimmen überein – genehmigen"
 
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "They no longer count as at risk."
+msgstr "Sie gelten nicht mehr als gefährdet."
+
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
 #~ msgstr "Sie kehren zur Liste zurück und werden wieder für AutoFill angeboten."
@@ -8093,6 +8119,10 @@ msgstr "Warten auf die Desktop-App…"
 #: packages/core/src/app/screens/Settings/components/DeleteVaultSection.tsx
 msgid "Waiting for your key…"
 msgstr "Warte auf Ihren Schlüssel…"
+
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Warn me again"
+msgstr "Erneut warnen"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

@@ -36,15 +36,17 @@ import type {
 	BreachStatus,
 	LoginEntry,
 	LoginEntryData,
+	LoginRisk,
 	PasskeyCredential,
 	PasswordChange,
 } from "../../hooks/useVault";
 import { formatAgo, formatDate, formatDateTimeExact } from "../../util/format-date";
 import { generate } from "../../util/password-gen";
-import { isWeakScore } from "../../util/password-strength";
+import { isWeakScore, type StrengthScore } from "../../util/password-strength";
 import { classifyScannedQr, parseTotp, type QrScanFailure, totpAt } from "../../util/totp";
 import { launchableUrl } from "../../util/url";
 import { isReservedRpId } from "../../vault/reserved-rp";
+import { acceptedRisks, openRisks } from "../../vault/risk-acceptance";
 import { OpenWebsiteLink } from "../components/OpenWebsiteLink";
 import { PasswordGeneratorModal } from "../components/PasswordGeneratorModal";
 import { TotpLine } from "../components/TotpCode";
@@ -57,6 +59,7 @@ import { NotesField } from "../components/ui/notes-field";
 import { PasswordStrengthMeter } from "../components/ui/password-strength-meter";
 import { SelectField } from "../components/ui/select-field";
 import { TextField } from "../components/ui/text-field";
+import { cn } from "../components/ui/utils";
 import { useRevealState } from "../hooks/useRevealState";
 import {
 	DetailField,
@@ -640,19 +643,95 @@ function BreachChecked({
 	return <p className="text-xs text-muted-foreground">{text}</p>;
 }
 
+/** The password's warnings, muted once accepted, then Accept risk or Warn me again. */
+function PasswordWarnings({
+	login,
+	score,
+	report,
+}: {
+	login: LoginEntry;
+	score: StrengthScore | null;
+	report: PasswordReport;
+}) {
+	const { t } = useLingui();
+	const leaked = login.breach?.leaked === true;
+	const weak = score !== null && isWeakScore(score);
+	const current: LoginRisk[] = [];
+	if (leaked) current.push("breached");
+	if (report.reusedBy > 0) current.push("reused");
+	if (weak) current.push("weak");
+	const accepted = acceptedRisks(login);
+	const open = openRisks(login, current);
+	const onSet = report.onSetAcceptedRisks;
+	return (
+		<>
+			{weak && (
+				<p
+					className={cn("text-xs", accepted.has("weak") ? "text-muted-foreground" : "text-warning")}
+				>
+					{t`Weak password`}
+				</p>
+			)}
+			{report.reusedBy > 0 && (
+				<ReusedBy
+					count={report.reusedBy}
+					onShow={report.onShowReused}
+					accepted={accepted.has("reused")}
+				/>
+			)}
+			{leaked && accepted.has("breached") && (
+				<p className="text-xs text-muted-foreground">{t`In a known data breach`}</p>
+			)}
+			{open.length > 0 && onSet && (
+				<div>
+					<Button
+						variant="link"
+						size="none"
+						onClick={() => onSet(current)}
+						className="text-xs underline"
+					>
+						{t`Accept risk`}
+					</Button>
+				</div>
+			)}
+			{open.length === 0 && current.length > 0 && (
+				<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+					{t`Risk accepted`}
+					{onSet && (
+						<Button
+							variant="link"
+							size="none"
+							onClick={() => onSet([])}
+							className="text-xs underline"
+						>
+							{t`Warn me again`}
+						</Button>
+					)}
+				</p>
+			)}
+		</>
+	);
+}
+
 /** Other logins with the same password; the line itself lists them. */
-function ReusedBy({ count, onShow }: { count: number; onShow?: () => void }) {
+function ReusedBy({
+	count,
+	onShow,
+	accepted = false,
+}: {
+	count: number;
+	onShow?: () => void;
+	accepted?: boolean;
+}) {
 	const { t } = useLingui();
 	const text =
 		count === 1 ? t`Another login uses this password` : t`${count} other logins use this password`;
-	if (!onShow) return <p className="text-xs text-warning">{text}</p>;
+	const tone = accepted
+		? "text-muted-foreground hover:text-foreground"
+		: "text-warning hover:text-warning/80";
+	if (!onShow) return <p className={cn("text-xs", tone)}>{text}</p>;
 	return (
-		<Button
-			variant="link"
-			size="none"
-			onClick={onShow}
-			className="gap-1.5 text-xs text-warning hover:text-warning/80"
-		>
+		<Button variant="link" size="none" onClick={onShow} className={cn("gap-1.5 text-xs", tone)}>
 			<ListFilter className="w-3 h-3 shrink-0" />
 			<span className="underline">{text}</span>
 		</Button>
@@ -737,12 +816,7 @@ function LoginDetail({ entry, copied, copy, passwordReport: report }: EntryDetai
 				</DetailField>
 				{report && login.password && (
 					<>
-						{score !== null && isWeakScore(score) && (
-							<p className="text-xs text-warning">{t`Weak password`}</p>
-						)}
-						{report.reusedBy > 0 && (
-							<ReusedBy count={report.reusedBy} onShow={report.onShowReused} />
-						)}
+						<PasswordWarnings login={login} score={score} report={report} />
 						{report.breachChecks && (
 							<BreachChecked
 								breach={login.breach}
@@ -870,7 +944,8 @@ export const loginMode: EntryMode = {
 	detailSubtitle: (entry) => (entry as LoginEntry).urls[0] || undefined,
 
 	detailAlert: (entry) =>
-		(entry as LoginEntry).breach?.leaked === true
+		(entry as LoginEntry).breach?.leaked === true &&
+		!acceptedRisks(entry as LoginEntry).has("breached")
 			? {
 					title: i18n._(msg`This password appeared in a known data breach.`),
 					body: i18n._(msg`Change it on the site.`),

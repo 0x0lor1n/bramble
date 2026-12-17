@@ -98,6 +98,11 @@ msgstr "{0, plural, one {# item in this backup can't be read, so it's left out.}
 #~ msgid "{0, plural, one {# selected entry goes into the file.} other {# selected entries go into the file.}}"
 #~ msgstr "{0, plural, one {# selected entry goes into the file.} other {# selected entries go into the file.}}"
 
+#. placeholder {0}: decisions.length
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
+msgstr "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
+
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
 msgid "{0, plural, one {Add # attachment} other {Add # attachments}}"
@@ -676,6 +681,15 @@ msgstr "A wrong code was entered on another device."
 #: packages/core/src/app/screens/Settings/Settings.tsx
 msgid "About"
 msgstr "About"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Accept risk"
+msgstr "Accept risk"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "Accepting…"
+msgstr "Accepting…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3524,6 +3538,10 @@ msgstr "Imported {imported} items"
 msgid "Importing…"
 msgstr "Importing…"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "In a known data breach"
+msgstr "In a known data breach"
+
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
 msgstr "in Bramble Desktop"
@@ -5562,6 +5580,10 @@ msgstr "Review"
 msgid "Review what we found in your {0} export"
 msgstr "Review what we found in your {0} export"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Risk accepted"
+msgstr "Risk accepted"
+
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
 msgstr "Robot"
@@ -6941,6 +6963,10 @@ msgstr "They match"
 msgid "They match, approve"
 msgstr "They match, approve"
 
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "They no longer count as at risk."
+msgstr "They no longer count as at risk."
+
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
 #~ msgstr "They return to the list and become available for autofill again."
@@ -8117,6 +8143,10 @@ msgstr "Waiting for the desktop app…"
 #: packages/core/src/app/screens/Settings/components/DeleteVaultSection.tsx
 msgid "Waiting for your key…"
 msgstr "Waiting for your key…"
+
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Warn me again"
+msgstr "Warn me again"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

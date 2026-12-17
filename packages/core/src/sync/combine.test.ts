@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Entry, EntryData } from "../hooks/useVault";
+import type { Entry, EntryData, LoginEntryData, LoginRisk } from "../hooks/useVault";
 import { withPartStamps } from "../vault/parts";
+import { acceptedRisks, acceptRisks } from "../vault/risk-acceptance";
 import type { EncryptedEntry } from "../vault-format";
 import { isAncestor, nextCausal, type Versioned } from "./causal";
 import {
@@ -646,5 +647,54 @@ describe("icons", () => {
 
 	it("bumped the rules version, since older builds leave these a conflict", () => {
 		expect(COMBINE_RULES_VERSION).toBeGreaterThanOrEqual(2);
+	});
+});
+
+// docs/accept-risk.md: an acceptance syncs like any other part, and two devices changing it never
+// make the login a conflict.
+describe("accepted risks", () => {
+	const base = created(login(), at(10, "a"));
+	const accepted = (kinds: LoginRisk[], when: number, password = "p") =>
+		acceptRisks({ password }, kinds, when);
+
+	it("an accept on one device and an edit on the other both survive", async () => {
+		const x = edit(base, { riskAccepted: accepted(["weak"], 20) }, at(20, "a"));
+		const y = edit(base, { notes: "ny" }, at(30, "b"));
+		expect(as(await combineSiblings([x, y]))).toMatchObject({
+			riskAccepted: accepted(["weak"], 20),
+			notes: "ny",
+		});
+	});
+
+	it("an accept beside another device's new password doesn't accept the new password", async () => {
+		const x = edit(base, { riskAccepted: accepted(["weak"], 20) }, at(20, "a"));
+		const y = edit(base, { password: "new" }, at(30, "b"));
+		const c = as(await combineSiblings([x, y])) as unknown as LoginEntryData;
+		expect(c.password).toBe("new");
+		expect([...acceptedRisks(c)]).toEqual([]);
+	});
+
+	it("both devices accepting: never a conflict, the later one wins", async () => {
+		const x = edit(base, { riskAccepted: accepted(["weak"], 20) }, at(20, "a"));
+		const y = edit(base, { riskAccepted: accepted(["weak", "reused"], 30) }, at(30, "b"));
+		expect(as(await combineSiblings([x, y]))?.riskAccepted).toEqual(
+			accepted(["weak", "reused"], 30),
+		);
+		expect(as(await combineSiblings([y, x]))?.riskAccepted).toEqual(
+			accepted(["weak", "reused"], 30),
+		);
+	});
+
+	it("Warn me again on one device after an accept on the other: the later one wins", async () => {
+		const withAccept = edit(base, { riskAccepted: accepted(["weak"], 15) }, at(15, "a"));
+		const warned = edit(withAccept, { riskAccepted: undefined }, at(30, "a"));
+		const reaccepted = edit(withAccept, { riskAccepted: accepted(["weak"], 20) }, at(20, "b"));
+		expect(as(await combineSiblings([warned, reaccepted]))).not.toHaveProperty("riskAccepted");
+	});
+
+	it("a password conflict still conflicts", async () => {
+		const p = edit(base, { riskAccepted: accepted(["weak"], 20), password: "p1" }, at(20, "a"));
+		const q = edit(base, { riskAccepted: accepted(["weak"], 30), password: "p2" }, at(30, "b"));
+		expect(await combineSiblings([p, q])).toBeNull();
 	});
 });

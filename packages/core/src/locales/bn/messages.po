@@ -98,6 +98,11 @@ msgstr "{0, plural, one {এই ব্যাকআপের #টি আইটে
 #~ msgid "{0, plural, one {# selected entry goes into the file.} other {# selected entries go into the file.}}"
 #~ msgstr "{0, plural, one {# selected entry goes into the file.} other {# selected entries go into the file.}}"
 
+#. placeholder {0}: decisions.length
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "{0, plural, one {Accept risk for # login?} other {Accept risk for # logins?}}"
+msgstr "{0, plural, one {# টি লগইনের জন্য ঝুঁকি গ্রহণ করবেন?} other {# টি লগইনের জন্য ঝুঁকি গ্রহণ করবেন?}}"
+
 #. placeholder {0}: attachments.length
 #: packages/core/src/app/screens/Import/ImportShell.tsx
 msgid "{0, plural, one {Add # attachment} other {Add # attachments}}"
@@ -672,6 +677,15 @@ msgstr "অন্য একটি ডিভাইসে ভুল কোড প�
 #: packages/core/src/app/screens/Settings/Settings.tsx
 msgid "About"
 msgstr "পরিচিতি"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Accept risk"
+msgstr "ঝুঁকি গ্রহণ করুন"
+
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "Accepting…"
+msgstr "গ্রহণ করা হচ্ছে…"
 
 #: packages/core/src/app/screens/Settings/components/BackupSection.tsx
 msgid "Access key ID"
@@ -3512,6 +3526,10 @@ msgstr "{imported}টি আইটেম ইমপোর্ট হয়েছ�
 msgid "Importing…"
 msgstr "ইমপোর্ট হচ্ছে…"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "In a known data breach"
+msgstr "পরিচিত ডেটা ফাঁসে"
+
 #: packages/core/src/app/screens/Settings/components/TapToUnlockSection.tsx
 msgid "in Bramble Desktop"
 msgstr "Bramble Desktop-এ"
@@ -5546,6 +5564,10 @@ msgstr "পর্যালোচনা"
 msgid "Review what we found in your {0} export"
 msgstr "আপনার {0} এক্সপোর্টে যা পাওয়া গেছে তা দেখে নিন"
 
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Risk accepted"
+msgstr "ঝুঁকি গৃহীত"
+
 #: packages/core/src/app/components/SasDisplay.tsx
 msgid "Robot"
 msgstr "রোবট"
@@ -6913,6 +6935,10 @@ msgstr "মিলেছে"
 msgid "They match, approve"
 msgstr "মিলেছে, অনুমোদন করুন"
 
+#: packages/core/src/app/bulk-actions/accept-risk.tsx
+msgid "They no longer count as at risk."
+msgstr "এগুলো আর ঝুঁকিপূর্ণ হিসেবে গণ্য হয় না।"
+
 #: packages/core/src/app/bulk-actions/archive.tsx
 #~ msgid "They return to the list and become available for autofill again."
 #~ msgstr "এগুলো তালিকায় ফিরে আসবে এবং আবার অটোফিল করা যাবে।"
@@ -8081,6 +8107,10 @@ msgstr "ডেস্কটপ অ্যাপের জন্য অপেক্
 #: packages/core/src/app/screens/Settings/components/DeleteVaultSection.tsx
 msgid "Waiting for your key…"
 msgstr "আপনার কি-এর জন্য অপেক্ষা করা হচ্ছে…"
+
+#: packages/core/src/app/entry-modes/login.tsx
+msgid "Warn me again"
+msgstr "আবার আমাকে সতর্ক করুন"
 
 #: packages/core/src/app/components/EntryRow.tsx
 #: packages/core/src/app/components/ui/password-strength-meter.tsx

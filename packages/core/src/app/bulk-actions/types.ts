@@ -1,12 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { Platform } from "../../context/PlatformContext";
-import type { Entry } from "../../hooks/useVault";
+import type { Entry, LoginRisk } from "../../hooks/useVault";
 
 /** What decides whether an action is offered, besides the platform. */
 export interface BulkActionContext {
 	/** Vaults on this device: moving needs somewhere to go. */
 	vaultCount: number;
+	/**
+	 * A login's warnings now, accepted ones included, as the list worked them out: reuse takes the
+	 * whole vault and weak the async score, so an entry alone can't say. None when absent.
+	 */
+	risksOf?: (id: string) => readonly LoginRisk[];
 }
 
 /** What the selection toolbar hands an action's dialog. */
@@ -25,6 +30,8 @@ export interface BulkActionDialogProps {
 	 * so a dialog for a destructive one should say when part of it is off screen.
 	 */
 	hiddenCount: number;
+	/** What the menu decided the action's enablement by. */
+	context: BulkActionContext;
 }
 
 /**
@@ -57,6 +64,6 @@ export interface BulkAction {
 	 * False greys the item out: the platform can do it, but not to this particular
 	 * selection (no logins in it, only one entry to merge). Absent means always enabled.
 	 */
-	isEnabled?(entries: Entry[]): boolean;
+	isEnabled?(entries: Entry[], ctx: BulkActionContext): boolean;
 	Dialog: ComponentType<BulkActionDialogProps>;
 }
