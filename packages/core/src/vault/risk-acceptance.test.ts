@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { LoginEntryData } from "../hooks/useVault";
-import { acceptedRisks, acceptRisks, openRisks, passwordFingerprint } from "./risk-acceptance";
+import {
+	acceptedRisks,
+	acceptRisks,
+	openRisks,
+	passwordFingerprint,
+	strengthFingerprint,
+} from "./risk-acceptance";
 
 const login = (over: Partial<LoginEntryData> = {}): LoginEntryData => ({
 	type: "login",
@@ -62,5 +68,13 @@ describe("acceptRisks", () => {
 			fingerprint: passwordFingerprint("1234"),
 			at: 42,
 		});
+	});
+});
+
+describe("strengthFingerprint", () => {
+	// Every login remembers one, so it is kept short: enough to tell its password changed.
+	it("is the first 16 hex characters of the password's fingerprint", () => {
+		expect(strengthFingerprint("1234")).toBe("03ac674216f3e15c");
+		expect(strengthFingerprint("12345")).not.toBe(strengthFingerprint("1234"));
 	});
 });

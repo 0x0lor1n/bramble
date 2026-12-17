@@ -9,7 +9,7 @@ import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePlatform } from "../../context/PlatformContext";
 import { usePrefs } from "../../hooks/usePrefs";
-import { type EntryType, isLogin, useVault } from "../../hooks/useVault";
+import { type EntryType, isLogin, type StrengthResult, useVault } from "../../hooks/useVault";
 import { useVaultRegistry } from "../../hooks/useVaultRegistry";
 import { shownName } from "../../sync/admission-store";
 import { passwordGroups } from "../../vault/password-reuse";
@@ -90,6 +90,7 @@ export function VaultHomeRoute({ currentId }: { currentId?: string } = {}) {
 		lockedAway,
 		deleteEntry,
 		setEntriesArchived,
+		setEntriesStrength,
 		touchEntry,
 		hasPasswordSlot,
 		olderVaultFile,
@@ -172,7 +173,13 @@ export function VaultHomeRoute({ currentId }: { currentId?: string } = {}) {
 	// shares the same search box.
 	const tags = useMemo(() => allTags(entries), [entries]);
 
-	const scores = usePasswordScores(entries);
+	// Remembered, so the next unlock needn't score them again. Saving them is best effort, like a
+	// breach result: a failed write means scoring them again, nothing more.
+	const rememberScores = useCallback(
+		(results: StrengthResult[]) => void setEntriesStrength(results).catch(() => {}),
+		[setEntriesStrength],
+	);
+	const scores = usePasswordScores(entries, rememberScores);
 
 	// Project each entry into a list row via its mode descriptor (type-agnostic).
 	const items = useMemo<VaultListItem[]>(() => {

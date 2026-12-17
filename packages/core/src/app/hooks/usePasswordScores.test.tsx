@@ -2,6 +2,7 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Entry, LoginEntry } from "../../hooks/useVault";
+import { strengthFingerprint } from "../../vault/risk-acceptance";
 import { usePasswordScores } from "./usePasswordScores";
 
 const h = vi.hoisted(() => ({ calls: [] as string[] }));
@@ -163,6 +164,56 @@ describe("usePasswordScores", () => {
 		await waitFor(() => expect(off.calls).toHaveLength(1));
 		unmount();
 		expect(off.signals[0]?.aborted).toBe(true);
+	});
+
+	// An unlock opens every login anew; a score this device already made is used, not redone.
+	it("uses a remembered score for the password it was made for, without scoring", async () => {
+		const remembered = { score: 3 as const, fingerprint: strengthFingerprint("hunter2") };
+		const entries: Entry[] = [login("a", "hunter2", { strength: remembered })];
+		const { result } = renderHook(() => usePasswordScores(entries));
+		await waitFor(() => expect(result.current.get("a")).toBe(3));
+		expect(h.calls).toEqual([]);
+	});
+
+	it("scores again when the remembered score was for another password", async () => {
+		const stale = { score: 4 as const, fingerprint: strengthFingerprint("an-older-password") };
+		const entries: Entry[] = [login("a", "hunter2", { strength: stale })];
+		const { result } = renderHook(() => usePasswordScores(entries));
+		await waitFor(() => expect(result.current.get("a")).toBe(1));
+		expect(h.calls).toEqual(["hunter2"]);
+	});
+
+	it("hands a vault's worth of new scores to be remembered, with the password each was for", async () => {
+		const remember = vi.fn();
+		const kept = { score: 3 as const, fingerprint: strengthFingerprint("4z8Kq-Vb2Tn-9wRx") };
+		const fresh = Array.from({ length: 100 }, (_, i) => login(`new${i}`, `pw-${i}`));
+		const entries: Entry[] = [...fresh, login("known", "4z8Kq-Vb2Tn-9wRx", { strength: kept })];
+		const { result } = renderHook(() => usePasswordScores(entries, remember));
+		await waitFor(() => expect(result.current.size).toBe(101));
+		await waitFor(() => expect(remember).toHaveBeenCalledTimes(1));
+		expect(remember).toHaveBeenCalledWith(
+			fresh.map((e) => ({ id: e.id, password: (e as LoginEntry).password, score: 1 })),
+		);
+	});
+
+	// Remembering is a whole-vault save; for a login or two, scoring again on the next unlock is
+	// cheaper, and they are remembered with the next batch big enough.
+	it("keeps a few new scores to itself", async () => {
+		const remember = vi.fn();
+		const { result } = renderHook(() => usePasswordScores([login("new", "hunter2")], remember));
+		// Scores are handed over before they are shown, so once shown, a call would have happened.
+		await waitFor(() => expect(result.current.get("new")).toBe(1));
+		expect(remember).not.toHaveBeenCalled();
+	});
+
+	it("has nothing to remember when every score was remembered", async () => {
+		const remember = vi.fn();
+		const kept = { score: 1 as const, fingerprint: strengthFingerprint("hunter2") };
+		const { result } = renderHook(() =>
+			usePasswordScores([login("a", "hunter2", { strength: kept })], remember),
+		);
+		await waitFor(() => expect(result.current.size).toBe(1));
+		expect(remember).not.toHaveBeenCalled();
 	});
 
 	it("gets through a large vault", async () => {

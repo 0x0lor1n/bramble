@@ -9,7 +9,13 @@ import type { CryptoAdapter, EncryptedPayload } from "../adapters/crypto";
 import type { StorageAdapter } from "../adapters/storage";
 import { type IconResult, iconFetchSite } from "../entry-icons/fetch-queue";
 import type { EntryIcon } from "../entry-icons/saved";
-import type { BreachResult, Entry, EntryData, RiskDecision } from "../hooks/useVault";
+import type {
+	BreachResult,
+	Entry,
+	EntryData,
+	RiskDecision,
+	StrengthResult,
+} from "../hooks/useVault";
 import type {
 	Causal,
 	EntriesPayload,
@@ -47,7 +53,7 @@ import {
 	withSupersededPasswords,
 } from "./password-changelog";
 import { publishToPlatform } from "./publish-index";
-import { acceptRisks } from "./risk-acceptance";
+import { acceptRisks, strengthFingerprint } from "./risk-acceptance";
 import { normalizeTags, tagKey, tagsEqual } from "./tags";
 import { withVaultWriteLock } from "./write-lock";
 
@@ -201,6 +207,12 @@ export interface EntryMutations {
 	 * data. A result is skipped when its login is gone or no longer has the password it checked.
 	 */
 	setBreaches(current: VaultEntries, results: readonly BreachResult[]): Promise<VaultEntries>;
+	/**
+	 * Remember strength scores in one write. Not restamped, like `setBreaches`: derived, per-device
+	 * data. A result is skipped when its login is gone, has another password now, or already
+	 * remembers the same score.
+	 */
+	setStrengths(current: VaultEntries, results: readonly StrengthResult[]): Promise<VaultEntries>;
 	/**
 	 * Accept warnings on a selection of logins, or take acceptances off, in one write. A decision
 	 * syncs, so each is an edit, with `updatedAt` left alone as for tags. One is skipped when its
@@ -967,6 +979,20 @@ export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 				if (!result || e.type !== "login" || e.password !== result.password) return e;
 				changed = true;
 				return { ...e, breach: result.breach };
+			});
+			return changed ? persist({ ...current, entries }) : current;
+		},
+
+		setStrengths: async (current, results) => {
+			const byId = new Map(results.map((r) => [r.id, r]));
+			let changed = false;
+			const entries = current.entries.map((e) => {
+				const result = byId.get(e.id);
+				if (!result || e.type !== "login" || e.password !== result.password) return e;
+				const fingerprint = strengthFingerprint(result.password);
+				if (e.strength?.score === result.score && e.strength.fingerprint === fingerprint) return e;
+				changed = true;
+				return { ...e, strength: { score: result.score, fingerprint } };
 			});
 			return changed ? persist({ ...current, entries }) : current;
 		},

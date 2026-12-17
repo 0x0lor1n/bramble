@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Entry, LoginEntry } from "../../hooks/useVault";
+import type { Entry, LoginEntry, StrengthResult } from "../../hooks/useVault";
 import type { StrengthScore } from "../../util/password-strength";
 import { scorePasswords } from "../../util/score-off-thread";
+import { strengthFingerprint } from "../../vault/risk-acceptance";
 
 /**
  * Scores by entry object. An edit makes a new object, so it is scored again, and a lock drops the
@@ -10,6 +11,18 @@ import { scorePasswords } from "../../util/score-off-thread";
 const scored = new WeakMap<LoginEntry, StrengthScore>();
 
 const NONE: ReadonlyMap<string, StrengthScore> = new Map();
+
+/** Fewer new scores than this aren't handed over: remembering is a whole-vault save, and scoring a
+ *  few again on the next unlock costs less. They are remembered with the next batch this big. */
+const REMEMBER_FROM = 100;
+
+/** The score this device remembered for the login's password, if it is still for that password. */
+function remembered(e: LoginEntry): StrengthScore | undefined {
+	const memo = e.strength;
+	if (!memo || memo.fingerprint !== strengthFingerprint(e.password)) return undefined;
+	scored.set(e, memo.score);
+	return memo.score;
+}
 
 function scoreable(e: Entry): e is LoginEntry {
 	return e.type === "login" && e.password.length > 0 && e.archivedAt === undefined;
@@ -22,12 +35,18 @@ function sameScores(a: ReadonlyMap<string, StrengthScore>, b: ReadonlyMap<string
 }
 
 /**
- * zxcvbn scores of the live logins' passwords, by entry id. A vault's worth is scored off the
- * page's thread (score-off-thread.ts), and the result arrives whole once it is done. Until then
- * the previous scores stand.
+ * zxcvbn scores of the live logins' passwords, by entry id. A score this device remembered for a
+ * password is used as it is; the rest are scored off the page's thread (score-off-thread.ts) and,
+ * when there are enough to be worth a save, handed to `remember`. The result arrives whole once it
+ * is done. Until then the previous scores stand.
  */
-export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string, StrengthScore> {
+export function usePasswordScores(
+	entries: readonly Entry[],
+	remember?: (results: StrengthResult[]) => void,
+): ReadonlyMap<string, StrengthScore> {
 	const [scores, setScores] = useState(NONE);
+	const rememberRef = useRef(remember);
+	rememberRef.current = remember;
 	// Scores still being made, by entry object. A change that lands meanwhile (a breach mark, a
 	// sync, an edit) waits for them instead of scoring the same logins again, so a vault that keeps
 	// changing still finishes.
@@ -58,7 +77,7 @@ export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string
 		const todo: LoginEntry[] = [];
 		for (const e of entries) {
 			if (!scoreable(e)) continue;
-			const score = scored.get(e);
+			const score = scored.get(e) ?? remembered(e);
 			const coming = pending.current.get(e);
 			if (score !== undefined) known.set(e.id, score);
 			// One whose batch was ended (it left the list and came back) is scored again.
@@ -77,6 +96,18 @@ export function usePasswordScores(entries: readonly Entry[]): ReadonlyMap<string
 			);
 			const done = () => batches.current.delete(own);
 			batch.then(done, done);
+			batch.then(
+				(byPassword) =>
+					todo.length >= REMEMBER_FROM &&
+					rememberRef.current?.(
+						todo.map((e) => ({
+							id: e.id,
+							password: e.password,
+							score: byPassword.get(e.password) as StrengthScore,
+						})),
+					),
+				() => {},
+			);
 			for (const e of todo) {
 				const coming = batch.then((byPassword) => {
 					const s = byPassword.get(e.password) as StrengthScore;

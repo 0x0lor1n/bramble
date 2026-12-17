@@ -370,3 +370,20 @@ describe("an entry's icon", () => {
 		expect(entryShapeIssues(note([]))).toEqual(["icon"]);
 	});
 });
+
+describe("a login's remembered strength", () => {
+	const login = (strength: unknown) => ({
+		type: "login",
+		name: "L",
+		urls: [],
+		username: "u",
+		password: "p",
+		strength,
+	});
+
+	it("takes a score from 0 to 4 with its password's fingerprint", () => {
+		expect(entryShapeIssues(login({ score: 4, fingerprint: "f" }))).toEqual([]);
+		expect(entryShapeIssues(login({ score: 5, fingerprint: "f" }))).toEqual(["strength.score"]);
+		expect(entryShapeIssues(login({ score: 1 }))).toEqual(["strength.fingerprint"]);
+	});
+});
