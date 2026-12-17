@@ -17,4 +17,4 @@ FUNCIONES
 - Copias de seguridad cifradas opcionales en el almacenamiento que elija, como un bucket compatible con S3 o un servidor WebDAV.
 
 PRIVACIDAD
-Bramble es gratuito y de código abierto (GPLv3) y no tiene telemetría. No necesita una cuenta, todo el cifrado ocurre en su dispositivo y solo sus dispositivos pueden leer su caja fuerte. La única solicitud que Bramble hace por sí mismo es una comprobación diaria de actualizaciones, que puede desactivar en Ajustes.
+Bramble es gratuito y de código abierto (GPLv3) y no tiene telemetría. No necesita una cuenta, todo el cifrado ocurre en su dispositivo y solo sus dispositivos pueden leer su caja fuerte. La única solicitud que Bramble hace por sí mismo es una comprobación diaria de actualizaciones, que puede desactivar en Ajustes. Al instalar desde F-Droid u Obtainium se desactiva la comprobación de actualizaciones integrada.
