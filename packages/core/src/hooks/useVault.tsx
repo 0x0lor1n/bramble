@@ -373,7 +373,7 @@ import {
 	syncKeyFor,
 } from "../sync/sync-keys";
 import type { FileTransferStatus } from "../sync/transport/blob-sync";
-import { base64ToBytes, bytesToBase64 } from "../util/bytes";
+import { base64ToBytes, bytesToBase64, sameBytes } from "../util/bytes";
 import { defaultDeviceLabel } from "../util/device-label";
 import { formatIn } from "../util/format-date";
 import type { StrengthScore } from "../util/password-strength";
@@ -388,7 +388,6 @@ import {
 	wrapRecoverySlot as buildRecoverySlot,
 	buildVaultBytes,
 } from "../vault/build-vault";
-import { sameBytes } from "../vault/combine-into";
 import { createEntriesBlobStore } from "../vault/entries-blob";
 import {
 	conflictsOf,

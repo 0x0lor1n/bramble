@@ -21,13 +21,13 @@ import {
 } from "../../sync/link-outcome";
 import type { PairingSas } from "../../sync/pairing-sas";
 import { leaveGroup, syncKeyFor } from "../../sync/sync-keys";
+import { sameBytes } from "../../util/bytes";
 import { sha256Hex } from "../../util/hash";
 import {
 	type CarriedTarget,
 	collectCarry,
 	placeCarry,
 	readCarriedTargets,
-	sameBytes,
 	sealCarriedTargets,
 } from "../../vault/combine-into";
 import { holdsQuarantine, isVaultEmpty, readVaultContents } from "../../vault/vault-empty";

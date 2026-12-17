@@ -35,7 +35,7 @@ import {
 	nextCausal,
 	nextVersion,
 } from "../sync";
-import { base64ToBytes } from "../util/bytes";
+import { base64ToBytes, sameBytes } from "../util/bytes";
 import type { EncryptedEntry, VaultBlob } from "../vault-format";
 import { foldCarriedCopy, type MatchedCopy } from "./combine-into";
 import { createEntriesBlobStore } from "./entries-blob";
@@ -374,8 +374,7 @@ export function conflictsOf(s: VaultEntries): Map<string, EntryConflict> {
 	});
 }
 
-const sameCiphertext = (a: Uint8Array | null, b: Uint8Array) =>
-	a !== null && a.length === b.length && a.every((v, i) => v === b[i]);
+const sameCiphertext = (a: Uint8Array | null, b: Uint8Array) => a !== null && sameBytes(a, b);
 
 export function createEntryMutations(deps: EntryMutationsDeps): EntryMutations {
 	const { crypto, storage, autofill, readDecodedBlob, clock, onDiskMerged } = deps;
