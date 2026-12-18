@@ -25,10 +25,10 @@ The recipe is [`fdroid/app.bramble.mobile.yml`](fdroid/app.bramble.mobile.yml). 
   wasm-bindgen that wasm-pack downloads. `scripts/install-wasm-bindgen.sh` builds the version
   `packages/core-rust/Cargo.lock` names from crates.io, and wasm-pack then uses that one. The
   release, the daily check and the recipe all run it, so a new wasm-bindgen needs no recipe change.
-- **0.40.0 is the exception.** It shipped with the prebuilt wasm-bindgen, which writes the git commit
-  it was built from into the WASM: `0.2.121 (49457f2db)`, where a crates.io build writes `0.2.121`.
-  That was the only difference between the two, so the 0.40.0 recipe sets `WBG_VERSION` to the commit
-  wasm-bindgen's `0.2.121` tag points at.
+- **0.40.0 was the exception.** It shipped with the prebuilt wasm-bindgen, which writes the git
+  commit it was built from into the WASM: `0.2.121 (49457f2db)`, where a crates.io build writes
+  `0.2.121`. That was the only difference, so its recipe set `WBG_VERSION=49457f2db`. 0.41.0 is the
+  first release built with the script.
 - **Signing only adds a signature.** F-Droid moves our signature onto its build with
   `apksigcopier`, which needs every other byte of the two APKs equal. `apksigner` normally rewrites
   the zip padding as it signs, so `scripts/release.ts` signs with `--alignment-preserved`. Gradle
@@ -73,14 +73,13 @@ path must cover at least one file the scanner flags when it runs, or the scan fa
 ## Submitting
 
 The first merge request, [!43708](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/43708), was
-closed on 2026-08-11 and reopened on 2026-12-15 with the recipe for 0.40.0. To send a new recipe:
+closed on 2026-08-11, reopened on 2026-12-15 with the recipe for 0.40.0, and moved to 0.41.0 on
+2026-12-18. To send a new recipe:
 
 1. Cut an Android release. 0.40.0 was the first with `--alignment-preserved` signing and the JSON
    Capacitor config.
 2. Point the build entry and `CurrentVersion` at it: `versionName`, `versionCode`, and `commit`
-   as the full hash of the `<version>-android` tag. For the first release after 0.40.0, also
-   install pnpm 12.29.0 in `sudo`, drop the `WBG_VERSION=...` line from `build`, and add
-   `bash scripts/install-wasm-bindgen.sh` after its `cd ../../../..`.
+   as the full hash of the `<version>-android` tag.
 3. In the fork: copy the recipe to `metadata/app.bramble.mobile.yml`, run `fdroid rewritemeta
    app.bramble.mobile` and `fdroid lint app.bramble.mobile` (both should change and report
    nothing), commit, push to `app.bramble.mobile`.
@@ -118,8 +117,10 @@ Checked 2026-12-15 on 0.40.0, the first release signed with `--alignment-preserv
 passed, and `fdroid build` reported "compared built binary to supplied reference binary
 successfully" with our signer. Checked again 2026-12-16 after moving the build from `prebuild` to
 `build`, and again after deleting `node_modules` binaries and building wasm-bindgen from source,
-with the same result. Before that, 0.39.1 matched byte for byte only once padded the way
-`apksigner` padded it.
+with the same result. Checked 2026-12-18 on 0.41.0, the first release built with
+`scripts/install-wasm-bindgen.sh` and pnpm 12: the scan passed, and its build matched the release
+with our signer. Before that, 0.39.1 matched byte for byte only once padded the way `apksigner`
+padded it.
 
 The replay keeps `home-vagrant/` between runs for its caches, so `cargo install` skips a tool
 already there ("Ignored package ... is already installed"). After changing how the recipe builds a
