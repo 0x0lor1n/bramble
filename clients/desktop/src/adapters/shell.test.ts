@@ -9,7 +9,20 @@ const h = vi.hoisted(() => ({
 	replies: {} as Record<string, unknown>,
 	streamed: [] as unknown[],
 	focused: false,
-	focus: null as ((event: { payload: boolean }) => void) | null,
+	onFocus: null as ((e: { payload: boolean }) => void) | null,
+	unlistened: 0,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+	getCurrentWindow: () => ({
+		isFocused: async () => h.focused,
+		onFocusChanged: async (cb: (e: { payload: boolean }) => void) => {
+			h.onFocus = cb;
+			return () => {
+				h.unlistened++;
+			};
+		},
+	}),
 }));
 
 vi.mock("@tauri-apps/api/app", () => ({ getVersion: async () => "0.0.0" }));
@@ -20,17 +33,6 @@ vi.mock("@tauri-apps/api/core", () => ({
 	},
 }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
-vi.mock("@tauri-apps/api/window", () => ({
-	getCurrentWindow: () => ({
-		isFocused: async () => h.focused,
-		onFocusChanged: async (handler: (event: { payload: boolean }) => void) => {
-			h.focus = handler;
-			return () => {
-				h.focus = null;
-			};
-		},
-	}),
-}));
 vi.mock("../sync/bus", () => ({ onSyncEvent: () => () => {}, onSyncStatus: () => () => {} }));
 vi.mock("../sync/keys", () => ({
 	signRoster: vi.fn(),
@@ -86,7 +88,7 @@ vi.mock("../sync/mailbox", () => ({
 	},
 }));
 
-const { desktopShell, onWindowFocus } = await import("./shell");
+const { desktopShell } = await import("./shell");
 
 beforeEach(() => {
 	h.order.length = 0;
@@ -146,24 +148,21 @@ describe("the desktop shell and the mailbox", () => {
 	});
 });
 
-// fprintd scans only for the focused window, so the unlock screen's own prompt waits for focus.
-describe("window focus as the app's active state", () => {
-	it("reports the focus now, then each change, until unsubscribed", async () => {
-		const seen: boolean[] = [];
-		const off = onWindowFocus((active) => seen.push(active));
-		await vi.waitFor(() => expect(seen).toEqual([false]));
-		h.focus?.({ payload: true });
-		expect(seen).toEqual([false, true]);
-		off();
-		await vi.waitFor(() => expect(h.focus).toBeNull());
-	});
-
-	it("drops the first report when unsubscribed before it arrives", async () => {
-		h.focused = true;
-		const seen: boolean[] = [];
-		onWindowFocus((active) => seen.push(active))();
-		await new Promise((r) => setTimeout(r, 0));
-		expect(seen).toEqual([]);
+// #382: an auto-lock behind other apps put Windows Hello up over them, every 15 minutes. "Unlock
+// on open" waits for the app to be active, and on desktop that is the window having focus.
+describe("the desktop shell's app state", () => {
+	it("reports the window's focus, now and as it changes", async () => {
 		h.focused = false;
+		const seen: boolean[] = [];
+		const stop = desktopShell.onAppStateChange?.((active) => seen.push(active));
+		await vi.waitFor(() => expect(h.onFocus).not.toBeNull());
+		await vi.waitFor(() => expect(seen).toEqual([false]));
+
+		h.onFocus?.({ payload: true });
+		h.onFocus?.({ payload: false });
+		expect(seen).toEqual([false, true, false]);
+
+		stop?.();
+		await vi.waitFor(() => expect(h.unlistened).toBe(1));
 	});
 });
