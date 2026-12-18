@@ -588,6 +588,13 @@ async function releaseAndroid(version: string, resume: boolean) {
 
 	const tag = `${version}-android`;
 
+	// F-Droid shows only the first 500 characters of a release's notes and flags longer ones.
+	for (const notes of androidChangelogs("current.txt")) {
+		const length = [...readFileSync(notes, "utf8")].length;
+		if (length > 500)
+			fail(`${notes} is ${length} characters; F-Droid shows 500. Shorten it first.`);
+	}
+
 	// The CI route: dispatched from here, built and published on runners. docs/ci-releases.md.
 	if (viaCi) return await dispatchRelease("android-release.yml", version, tag);
 	if (flags.has("--runner-build")) return runnerBuildAndroid(version, tag);
@@ -745,18 +752,23 @@ async function releaseAndroid(version: string, resume: boolean) {
 // en-US fastlane (clients fall back to en-US for other locales). Returns the written paths
 // (committed with the release).
 function snapshotAndroidChangelogs(versionCode: string): string[] {
-	// Repo root, not the android project: fastlane's supply layout is <root>/fastlane/metadata/android.
-	const base = "fastlane/metadata/android";
-	if (!existsSync(base)) return [];
 	const written: string[] = [];
-	for (const locale of readdirSync(base)) {
-		const cur = join(base, locale, "changelogs", "current.txt");
-		if (!existsSync(cur)) continue;
-		const out = join(base, locale, "changelogs", `${versionCode}.txt`);
+	for (const cur of androidChangelogs("current.txt")) {
+		const out = join(dirname(cur), `${versionCode}.txt`);
 		copyFileSync(cur, out);
 		written.push(out);
 	}
 	return written;
+}
+
+/** Each locale's `changelogs/<name>` that exists. */
+function androidChangelogs(name: string): string[] {
+	// Repo root, not the android project: fastlane's supply layout is <root>/fastlane/metadata/android.
+	const base = "fastlane/metadata/android";
+	if (!existsSync(base)) return [];
+	return readdirSync(base)
+		.map((locale) => join(base, locale, "changelogs", name))
+		.filter((path) => existsSync(path));
 }
 
 /**
