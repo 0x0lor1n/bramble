@@ -50,16 +50,14 @@ export async function encodeIcon(file: Blob): Promise<{ type: EntryIconType; dat
 }
 
 async function decode(file: Blob): Promise<HTMLImageElement> {
-	const url = URL.createObjectURL(file);
 	try {
 		const image = new Image();
-		image.src = url;
+		// Not a blob: URL: the desktop and phone apps' img-src allows only 'self' and data:.
+		image.src = `data:${file.type};base64,${bytesToBase64(new Uint8Array(await file.arrayBuffer()))}`;
 		await image.decode();
 		return image;
 	} catch {
 		throw new IconUploadError("unreadable");
-	} finally {
-		URL.revokeObjectURL(url);
 	}
 }
 

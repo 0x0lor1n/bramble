@@ -1,9 +1,10 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { openEntry } from "./entry-edits";
 import { addLogin, createVault, expect, PHONE_SIZE, PW, test } from "./fixtures";
 
 // The phone app as it ships: built, so with its Content-Security-Policy, which the dev server this
@@ -14,6 +15,10 @@ const VITE = path.join(MOBILE, "node_modules/.bin/vite");
 const OUT = path.join(tmpdir(), "bramble-e2e-mobile-csp");
 const PORT = 5299;
 const APP_URL = `http://localhost:${PORT}`;
+/** A phone camera's JPEG, with the metadata one carries. */
+const PHOTO = readFileSync(
+	new URL("../../packages/core-rust/tests/fixtures/scrub/photo-gps.jpg", import.meta.url),
+);
 
 let server: ChildProcess | undefined;
 
@@ -50,9 +55,8 @@ const violations = (page: Page) =>
 const ran = (page: Page) =>
 	page.evaluate(() => (window as unknown as { ran?: string[] }).ran ?? []);
 
-test("the built phone app runs under its policy, which stops injected scripts", async ({
-	browser,
-}) => {
+/** The built app in a phone-sized page, noting what the policy stops for `violations`. */
+async function openBuiltApp(browser: Browser): Promise<Page> {
 	const page = await browser.newPage({ viewport: PHONE_SIZE });
 	await page.addInitScript(() => {
 		const seen: string[] = [];
@@ -63,7 +67,37 @@ test("the built phone app runs under its policy, which stops injected scripts", 
 	});
 	await page.goto(APP_URL, { waitUntil: "domcontentloaded" });
 	await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+	return page;
+}
 
+test("an icon picked from the photo library is read under the policy", async ({ browser }) => {
+	const page = await openBuiltApp(browser);
+	await page.getByRole("button", { name: /Create your vault/i }).click();
+	await createVault(page);
+	await addLogin(page, "GitHub");
+	await openEntry(page, "GitHub");
+	await page.getByRole("button", { name: "Edit entry" }).click();
+	await page.getByRole("button", { name: "Change icon" }).click();
+	const dialog = page.getByRole("dialog");
+	await dialog.getByLabel("Drop an image here, or choose one").setInputFiles({
+		name: "IMG_0001.JPG",
+		mimeType: "image/jpeg",
+		buffer: PHOTO,
+	});
+	await expect(dialog.getByText("Your image", { exact: true }).first()).toBeVisible();
+	await dialog.getByRole("button", { name: "Set" }).click();
+	await expect(dialog).toBeHidden();
+	await page.getByRole("button", { name: /Save Login/i }).click();
+	await expect(page.getByRole("button", { name: "Edit entry" })).toBeVisible();
+	await expect(page.locator('img[src^="data:image/webp;base64,"]').first()).toBeVisible();
+	expect(await violations(page)).toEqual([]);
+	await page.close();
+});
+
+test("the built phone app runs under its policy, which stops injected scripts", async ({
+	browser,
+}) => {
+	const page = await openBuiltApp(browser);
 	await page.getByRole("button", { name: /Create your vault/i }).click();
 	await createVault(page);
 	const lock = page.getByRole("button", { name: "Lock vault", exact: true });
